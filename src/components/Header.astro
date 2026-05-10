@@ -1,0 +1,74 @@
+---
+import { SITE_NAME, NAV_ITEMS } from '@/consts';
+
+const path = Astro.url.pathname;
+
+function isActive(href: string) {
+  if (href === '/') return path === '/';
+  return path.startsWith(href);
+}
+---
+
+<header class="sticky top-0 z-30 backdrop-blur-md bg-[color:color-mix(in_oklab,var(--color-bg)_85%,transparent)] border-b border-[color:var(--color-border)]">
+  <div class="container-wide flex items-center justify-between py-3">
+    <a href="/" class="group flex items-center gap-2.5 hover:opacity-90">
+      <span
+        class="grid place-items-center w-9 h-9 rounded-sm bg-[color:var(--color-ink-700)] text-[color:var(--color-paper-50)] display"
+        style="font-size:1.4rem; line-height:1;"
+        aria-hidden="true"
+      >P</span>
+      <span class="display text-[1.25rem] leading-none tracking-tight text-[color:var(--color-ink-900)]">{SITE_NAME}</span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-1 text-sm" aria-label="Primary">
+      {
+        NAV_ITEMS.slice(0, 6).map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'px-3 py-2 rounded-sm transition-colors font-medium',
+              isActive(item.href)
+                ? 'text-[color:var(--color-accent)] bg-[color:color-mix(in_oklab,var(--color-accent)_10%,transparent)]'
+                : 'text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-fg)]',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <button
+      type="button"
+      aria-label="Open menu"
+      aria-controls="mobile-nav"
+      class="md:hidden text-[color:var(--color-fg-muted)] hover:text-[color:var(--color-fg)] p-2"
+      onclick="document.getElementById('mobile-nav')?.classList.toggle('hidden')"
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+
+  <div id="mobile-nav" class="hidden md:hidden border-t border-[color:var(--color-border)]">
+    <nav class="container-wide flex flex-col py-2 text-sm" aria-label="Mobile">
+      {
+        NAV_ITEMS.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'px-3 py-3 rounded-sm',
+              isActive(item.href)
+                ? 'text-[color:var(--color-accent)]'
+                : 'text-[color:var(--color-fg-muted)]',
+            ]}
+          >
+            <span class="font-medium">{item.label}</span>
+            {item.hint && <span class="ml-2 text-xs text-[color:var(--color-fg-dim)]">{item.hint}</span>}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
