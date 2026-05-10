@@ -1,0 +1,100 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+
+const faq = [
+  { q: 'Why MCP and not OpenAI plugins / GPTs?', a: 'MCP is open, vendor-neutral, and runs locally. Plugins are vendor-locked and gated. For developer-facing tools (file access, dev environments, internal APIs), MCP is the right model.' },
+  { q: 'Can I share MCP servers with my team?', a: 'Yes — publish to npm (TS) or PyPI (Python). Anyone with Claude Desktop or Claude Code can add the entry to their config and use it.' },
+  { q: 'Authentication?', a: 'MCP servers run as local subprocesses, so they inherit the user\'s auth context (env vars, OS keychain). For server-side MCP (newer), OAuth is being added but isn\'t universally supported yet.' },
+  { q: 'Tool quality matters?', a: 'A lot. Claude picks tools based on description, fills arguments based on per-property descriptions. Vague descriptions = wrong tool calls. Validate yours with our <a href="/tools/mcp-tool-validator/">MCP tool validator</a>.' },
+];
+---
+
+<BaseLayout title="MCP Server Quick Start" description="Build and ship a Model Context Protocol server in under an hour.">
+  <article class="container-wide pt-10 pb-20 max-w-prose">
+    <p class="text-xs uppercase tracking-[0.18em] font-mono text-[color:var(--color-accent-cyan-500)]">Guide</p>
+    <h1 class="display text-3xl md:text-4xl text-[color:var(--color-ink-900)] mt-2 leading-tight">MCP server quick start</h1>
+    <p class="mt-3 text-lg text-[color:var(--color-fg-muted)] leading-relaxed">A Model Context Protocol server lets Claude (and other MCP clients) call your tools. From "I have a Python function" to "Claude calls it on demand" in about an hour.</p>
+
+    <ToolSection heading="1. The mental model">
+      <p>An MCP server is a long-running subprocess that exposes a set of tools over JSON-RPC on stdio. The client (Claude Desktop, Claude Code, Cursor) launches it on startup and routes tool calls to it during conversations.</p>
+      <p class="mt-3">Servers are usually small CLIs published as npm or pip packages, invoked via <code>npx</code> or <code>uvx</code>. For local-only servers you can also point at a script path directly.</p>
+    </ToolSection>
+
+    <ToolSection heading="2. Build a minimal server">
+      <p>Using the Python SDK:</p>
+      <pre class="panel p-3 mt-3 text-xs overflow-x-auto"><code>{`# pip install mcp
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP('my-server')
+
+@mcp.tool()
+def search_docs(query: str, limit: int = 10) -> list[dict]:
+    """Full-text search across the user's personal document index.
+
+    Args:
+        query: The search query string.
+        limit: Max number of results to return (1-50).
+    """
+    # ... your actual implementation ...
+    return [{ 'title': 'Doc 1', 'snippet': '...' }]
+
+if __name__ == '__main__':
+    mcp.run()`}</code></pre>
+      <p class="mt-3">FastMCP introspects the function signature + docstring to generate the tool definition. Type hints become the JSON Schema; the docstring becomes the description.</p>
+    </ToolSection>
+
+    <ToolSection heading="3. Wire up Claude Desktop">
+      <p>Claude Desktop\'s config lives at <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (macOS) or the equivalent on Windows / Linux. Add an entry:</p>
+      <pre class="panel p-3 mt-3 text-xs overflow-x-auto"><code>{`{
+  "mcpServers": {
+    "my-server": {
+      "command": "uv",
+      "args": ["run", "python", "/path/to/your/server.py"],
+      "env": {
+        "DATABASE_URL": "postgresql://localhost/myapp"
+      }
+    }
+  }
+}`}</code></pre>
+      <p class="mt-3">Use our <a href="/tools/mcp-config-gen/">MCP config generator</a> to produce this entry from a form.</p>
+      <p class="mt-3">Quit Claude Desktop fully (right-click → Quit, not just close window) and reopen. The new server should appear in the tool indicator.</p>
+    </ToolSection>
+
+    <ToolSection heading="4. Validate your tool definitions">
+      <p>Tool quality dictates Claude\'s ability to use your server. Common mistakes:</p>
+      <ul class="space-y-2 list-disc pl-5 mt-3">
+        <li>Empty or vague descriptions ("does a search").</li>
+        <li>Missing per-parameter descriptions.</li>
+        <li>Loose typing (no enums for known-set fields).</li>
+        <li>Tool names that include whitespace or start with digits.</li>
+      </ul>
+      <p class="mt-3">Run each tool definition through the <a href="/tools/mcp-tool-validator/">MCP tool validator</a> before shipping.</p>
+    </ToolSection>
+
+    <ToolSection heading="5. Debugging">
+      <p>If your server fails to start, run the command directly in a terminal first to see the actual error. Claude Desktop swallows stderr by default. Common issues:</p>
+      <ul class="space-y-2 list-disc pl-5 mt-3">
+        <li>Path issues — Claude Desktop launches with a minimal PATH; use absolute paths.</li>
+        <li>Missing env — the config\'s <code>env</code> block is the only env Claude passes through.</li>
+        <li>Crash on startup — your tool registration code throws before <code>mcp.run()</code> binds stdio.</li>
+        <li>Tool not appearing — check the server is actually running with <code>ps aux | grep mcp</code>.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="6. Ship">
+      <p>Once it works locally, publish to PyPI / npm:</p>
+      <pre class="panel p-3 mt-3 text-xs overflow-x-auto"><code>{`# Python
+poetry build && poetry publish
+
+# Node
+npm publish`}</code></pre>
+      <p class="mt-3">Document the install + config block in your README. Users add a single entry to their config and they\'re done.</p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+  </article>
+</BaseLayout>

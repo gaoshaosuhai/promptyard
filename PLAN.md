@@ -16,7 +16,8 @@ Detailed task-by-task plans live in `plans/`. Phases are written one at a time; 
 | 07 | `/prompt/` category — 4 tools | (executed inline; tag `phase-07-done`) | done |
 | 08 | `/mcp/` category — 2 tools | (executed inline; tag `phase-08-done`) | done |
 | 09 | General utilities — 9 tools (json-format, json-yaml, json-csv, jsonpath, regex, url-encode, uuid, timestamp, jwt) | (executed inline; tag `phase-09-done`) | done |
-| 10 | Compare pages — 8 model/format comparisons | `plans/10-compare-pages.md` | sketch |
+| 10 | Compare pages — 4 of 8 (high-priority) shipped: gpt-4o-vs-claude-3-7-sonnet, openai-fn-calling-vs-anthropic-tools, openrouter-vs-direct-api, vercel-ai-sdk-vs-langchain | (executed inline; tag `phase-10-done`) | done (4 of 8) |
+| 10b | Compare pages — remaining 4: gpt-5-vs-claude-3-7-opus, gemini-2-vs-claude-3-7-sonnet, json-vs-yaml-for-llm-prompts, bedrock-vs-anthropic-direct | `plans/10b-more-compares.md` | sketch |
 | 11 | Guides — 10 use-case longform pages | `plans/11-guides.md` | sketch |
 | 12 | Launch ops — domain, prod CF Pages, Search Console | `plans/12-launch-ops.md` | sketch |
 

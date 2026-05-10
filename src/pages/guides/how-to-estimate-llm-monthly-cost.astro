@@ -1,0 +1,77 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+
+const faq = [
+  { q: 'What if I have no production data?', a: 'Estimate from a prototype. Run 100 representative requests, log input + output token counts, average them. That\'s your per-call number. Multiply by projected daily volume.' },
+  { q: 'Should I budget at list price or with discounts?', a: 'For monthly cap: list price. For "what we\'ll actually spend": apply realistic caching + batch discounts. The gap can be 2–5×.' },
+  { q: 'How accurate is "average tokens"?', a: 'For most apps, ±20%. Long-tail prompts (one user asking for a 30k-token essay) skew the average. Use median + p95 for better signal.' },
+  { q: 'When do I negotiate enterprise pricing?', a: 'At ~$10k/mo you can usually get 10–20% off list with a contract. At ~$100k/mo you get committed-spend discounts. Below $10k it\'s rarely worth the legal review.' },
+];
+---
+
+<BaseLayout title="How to estimate your LLM monthly cost" description="A practical framework for sizing LLM API spend before launch and as you scale.">
+  <article class="container-wide pt-10 pb-20 max-w-prose">
+    <p class="text-xs uppercase tracking-[0.18em] font-mono text-[color:var(--color-accent-cyan-500)]">Guide</p>
+    <h1 class="display text-3xl md:text-4xl text-[color:var(--color-ink-900)] mt-2 leading-tight">How to estimate your LLM monthly cost</h1>
+    <p class="mt-3 text-lg text-[color:var(--color-fg-muted)] leading-relaxed">A four-step framework: measure per-call usage, project daily volume, apply discounts, model long-tail risk. Worked examples for chat, RAG, and agentic workloads.</p>
+
+    <ToolSection heading="1. Measure per-call usage">
+      <p>The unit cost of a single LLM call depends on five numbers: input tokens, output tokens, model input price, model output price, and any caching discount. Get them in that order:</p>
+      <ul class="space-y-2 list-disc pl-5 mt-3">
+        <li><strong>Input tokens</strong> = system prompt + conversation history + retrieved context + tool definitions + current user message. Use the <a href="/tools/token-counter/">token counter</a> on representative samples.</li>
+        <li><strong>Output tokens</strong> = how much the model writes back. For pre-launch estimation, set a <code>max_tokens</code> cap and assume the average is ~50% of the cap.</li>
+      </ul>
+      <p class="mt-3">For a typical RAG-backed chatbot: 4k input + 500 output is a common starting point. For a code assistant: 6–10k input (more context) + 2k output is typical.</p>
+    </ToolSection>
+
+    <ToolSection heading="2. Project daily volume">
+      <p>Three numbers feed daily volume:</p>
+      <ul class="space-y-2 list-disc pl-5 mt-3">
+        <li>DAU × calls-per-active-user-per-day. For a chat product, 10–30 calls/DAU is normal. For RAG search, 3–5.</li>
+        <li>Background processing — embedding indexing, batch eval, reasoning loops. These are easy to undercount.</li>
+        <li>Cron jobs and webhooks that fire LLM calls without a user present.</li>
+      </ul>
+      <p class="mt-3">Multiply per-call cost × daily volume × 30. That\'s your unoptimised monthly bill at list price.</p>
+    </ToolSection>
+
+    <ToolSection heading="3. Apply realistic discounts">
+      <p>Three discounts compound:</p>
+      <ul class="space-y-2 list-disc pl-5 mt-3">
+        <li><strong>Prompt caching.</strong> OpenAI: ~50% off cached input. Anthropic: up to 90% off explicit cache reads. If your system prompt is large + stable, this dominates.</li>
+        <li><strong>Batch API.</strong> OpenAI batch is 50% off both directions, 24-hour SLA. Useful for embedding backfills, eval runs, batch summarisation. Not useful for user-facing latency-sensitive calls.</li>
+        <li><strong>Volume discounts.</strong> Negotiated at $10k+/mo. Typically 10–20% off list at scale.</li>
+      </ul>
+      <p class="mt-3">Apply these to the right portion of your traffic — not blanket. Use the <a href="/tools/llm-cost-monthly/">monthly cost estimator</a> to play with cache hit rates and see the impact.</p>
+    </ToolSection>
+
+    <ToolSection heading="4. Model long-tail risk">
+      <p>The average user costs you X. The 99th-percentile user costs you 10×–50× X. Three sources:</p>
+      <ul class="space-y-2 list-disc pl-5 mt-3">
+        <li><strong>Long conversations.</strong> Each turn re-sends the full history. A 50-turn conversation on a 10k system prompt + 5k average context = the model sees 750k tokens before finalisation.</li>
+        <li><strong>Power users.</strong> 1% of users generate 30%+ of traffic. Watch for them.</li>
+        <li><strong>Abuse.</strong> Scraping bots, prompt-injection probing, scripted load. Rate-limit per account.</li>
+      </ul>
+      <p class="mt-3">Set per-user daily caps in code. For consumer apps, anything over 200 calls/day from one user is suspicious.</p>
+    </ToolSection>
+
+    <ToolSection heading="Worked example">
+      <p>SaaS app with 1,000 DAU, RAG-backed Q&A, GPT-4o:</p>
+      <ul class="space-y-1 list-disc pl-5 mt-3 font-mono text-sm">
+        <li>Per call: 5,000 input + 400 output tokens</li>
+        <li>Calls/DAU/day: 8</li>
+        <li>List price: $2.50 / $10 per M</li>
+        <li>Per-call cost: 5000 × $2.5/M + 400 × $10/M = $0.0125 + $0.004 = $0.0165</li>
+        <li>Daily: 1000 × 8 × $0.0165 = $132</li>
+        <li>Monthly (list): $3,960</li>
+        <li>With 60% cache hit on system prompt at 50% discount: ~$3,200</li>
+        <li>With long-tail buffer (1.3×): budget $4,200/month</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+  </article>
+</BaseLayout>

@@ -1,0 +1,91 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+
+const faq = [
+  { q: 'Will my prompts work the same?', a: 'Mostly. Claude prefers XML-tagged sections; GPT prefers markdown headings. Migrate the wrapper but keep the substance. Test on a small eval before swapping all traffic.' },
+  { q: 'Cost will go up — is it worth it?', a: 'Headline price is higher (Claude Sonnet $3 / $15 vs GPT-4o $2.5 / $10). Anthropic prompt caching brings cached-input cost down 90% for stable system prompts, often making Claude cheaper in practice.' },
+  { q: 'Can I keep streaming?', a: 'Yes. Anthropic\'s SSE format is similar to OpenAI\'s. Use our <a href="/tools/sse-viewer/">SSE viewer</a> to inspect both. Most SDK clients (LangChain, Vercel AI SDK) handle the difference for you.' },
+  { q: 'What about function calling?', a: 'Convert with our <a href="/tools/schema-to-anthropic-tool/">JSON Schema → Anthropic tool</a> tool. Tool result handling differs (user-message-with-tool_result vs tool-role) — adjust your message-history reconstruction.' },
+];
+---
+
+<BaseLayout title="Migrate from OpenAI to Anthropic" description="Practical step-by-step guide to swap a working OpenAI integration for Claude.">
+  <article class="container-wide pt-10 pb-20 max-w-prose">
+    <p class="text-xs uppercase tracking-[0.18em] font-mono text-[color:var(--color-accent-cyan-500)]">Guide</p>
+    <h1 class="display text-3xl md:text-4xl text-[color:var(--color-ink-900)] mt-2 leading-tight">Migrate an OpenAI integration to Anthropic</h1>
+    <p class="mt-3 text-lg text-[color:var(--color-fg-muted)] leading-relaxed">A pragmatic checklist for moving a working GPT-4o feature to Claude 3.7 Sonnet without breaking production. Covers SDK swap, message format, system prompt, function calling, streaming, prompt caching, and rollback.</p>
+
+    <ToolSection heading="1. Why migrate (or don't)">
+      <p>Common reasons: long-document recall (Claude\'s 200k context vs GPT\'s 128k), better code generation on Claude, prompt caching savings on stable system prompts. Common bad reasons: "Claude is the new hotness". Migrate behind an A/B test on real prompts, not vibes.</p>
+      <p class="mt-3">Before starting, define your eval set: 20–50 representative prompts with expected output characteristics. Measure both providers on that set. If Claude isn\'t meaningfully better on your tasks, the migration cost may not pay back.</p>
+    </ToolSection>
+
+    <ToolSection heading="2. Swap the SDK">
+      <p>Replace <code>openai</code> with <code>@anthropic-ai/sdk</code> (TypeScript) or <code>anthropic</code> (Python). The basic call shape:</p>
+      <pre class="panel p-3 mt-3 text-xs overflow-x-auto"><code>{`// Before (OpenAI)
+const response = await openai.chat.completions.create({
+  model: 'gpt-4o',
+  messages: [
+    { role: 'system', content: SYSTEM },
+    { role: 'user', content: query },
+  ],
+});
+
+// After (Anthropic)
+const response = await anthropic.messages.create({
+  model: 'claude-3-7-sonnet-20250224',
+  max_tokens: 1024,
+  system: SYSTEM,
+  messages: [{ role: 'user', content: query }],
+});`}</code></pre>
+      <p class="mt-3">Two structural changes: <code>system</code> moves to a top-level field, and <code>max_tokens</code> is required (OpenAI defaults it; Anthropic forces you to set it).</p>
+    </ToolSection>
+
+    <ToolSection heading="3. Convert your message format">
+      <p>For multi-turn conversations, the messages array shape is the same except for system. Use our <a href="/tools/message-format-convert/">message format converter</a> to inspect any one-shot.</p>
+      <p class="mt-3">Tool / function call shapes differ — see <a href="/compare/openai-function-calling-vs-anthropic-tools/">our compare page</a> for the migration map. The <a href="/tools/schema-to-anthropic-tool/">schema → Anthropic tool</a> converter handles the wrapping difference.</p>
+    </ToolSection>
+
+    <ToolSection heading="4. Restructure the system prompt">
+      <p>Claude is heavily trained on XML-tagged structured prompts. Move your markdown-headed system prompt to XML blocks for noticeably better behaviour:</p>
+      <pre class="panel p-3 mt-3 text-xs overflow-x-auto"><code>{`<role>You are a senior backend engineer.</role>
+
+<task>Review this code for bugs and unclear naming.</task>
+
+<guidelines>
+- Quote file:line for every issue.
+- Skip style nits unless they hide bugs.
+</guidelines>
+
+<code>...</code>`}</code></pre>
+      <p class="mt-3">Use our <a href="/tools/anthropic-xml/">Anthropic XML prompt builder</a> to compose this incrementally.</p>
+    </ToolSection>
+
+    <ToolSection heading="5. Re-enable prompt caching">
+      <p>OpenAI\'s prompt caching is implicit (auto-detected on stable prefixes ≥1024 tokens, 50% off). Anthropic\'s is explicit: you mark cache breakpoints in messages with <code>{'cache_control: { type: "ephemeral" }'}</code>. Cached reads cost 10% of normal input — a 90% discount on the cached portion.</p>
+      <p class="mt-3">For long, stable system prompts (typical for agents), caching often makes Claude cheaper than GPT-4o despite the higher headline price.</p>
+    </ToolSection>
+
+    <ToolSection heading="6. Adapt streaming">
+      <p>Both expose SSE. The event shapes differ: OpenAI emits <code>choices[0].delta.content</code> per chunk; Anthropic emits <code>content_block_delta</code> with <code>delta.text</code>. Inspect with our <a href="/tools/sse-viewer/">SSE viewer</a>.</p>
+      <p class="mt-3">If you use a high-level client (Vercel AI SDK, LangChain), it abstracts both. If you parse SSE manually, swap the chunk-handling code.</p>
+    </ToolSection>
+
+    <ToolSection heading="7. Rollback plan">
+      <p>Don\'t cut over all traffic. Run both in parallel for at least a week with logging. Compare on:</p>
+      <ul class="space-y-1 list-disc pl-5 mt-3">
+        <li>Response quality (eval set + spot-check production samples)</li>
+        <li>Latency p50 / p95 / p99</li>
+        <li>Cost per request</li>
+        <li>Error rate (rate limits, timeouts, schema-violations on tool calls)</li>
+      </ul>
+      <p class="mt-3">Keep the OpenAI key live for at least a month after switching — the 30-second rollback to the old provider is the difference between "had a bad day" and "had a bad week".</p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+  </article>
+</BaseLayout>
