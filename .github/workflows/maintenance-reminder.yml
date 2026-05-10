@@ -1,0 +1,44 @@
+name: Maintenance reminder
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'  # 09:00 UTC on the 1st of every month
+  workflow_dispatch:
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const today = new Date().toISOString().slice(0, 10);
+            const body = [
+              `Monthly maintenance pass for Promptyard. Run through this checklist before closing.`,
+              ``,
+              `**Pricing data refresh**`,
+              `- [ ] \`src/data/models.ts\` — verify each model's input/output prices against the provider's pricing page; bump \`releasedDate\` if a new model dropped.`,
+              `- [ ] \`src/data/providers.ts\` — verify base URLs and affiliate URLs still resolve.`,
+              ``,
+              `**Tokenizer accuracy**`,
+              `- [ ] Verify \`js-tiktoken\` and \`@anthropic-ai/tokenizer\` package versions still resolve to current encodings.`,
+              ``,
+              `**LAST_REVIEWED bumps**`,
+              `- [ ] Bump the \`LAST_REVIEWED\` constant in any data file you actually changed. Do NOT mass-bump — the footer surfaces the OLDEST date as a freshness signal.`,
+              ``,
+              `**Build sanity**`,
+              `- [ ] \`npm run build\` clean.`,
+              `- [ ] \`npm run typecheck\` clean.`,
+              ``,
+              `Auto-opened on ${today} by .github/workflows/maintenance-reminder.yml`,
+            ].join('\n');
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Monthly maintenance — ${today}`,
+              body,
+              labels: ['maintenance'],
+            });
