@@ -1,0 +1,96 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import AnthropicXmlTagger from '@/components/islands/AnthropicXmlTagger';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('anthropic-xml')!;
+
+const faq = [
+  {
+    q: 'Why does Claude prefer XML tags?',
+    a: 'Anthropic\'s training data heavily uses XML for structured prompts. Tags like <code>&lt;instructions&gt;</code>, <code>&lt;context&gt;</code>, <code>&lt;example&gt;</code> are reliable signals to Claude about prompt sections — more reliable than markdown headings or numbered lists.',
+  },
+  {
+    q: 'Are there reserved tag names?',
+    a: 'There\'s no formal reserved list, but avoid <code>system</code> (it conflicts with Claude\'s system role), <code>thinking</code> (used by extended-thinking output), and tag names with whitespace. Use kebab-case or single words.',
+  },
+  {
+    q: 'What if my content contains XML?',
+    a: 'If the body contains <code>&lt;/section&gt;</code> for some section, Claude may close the tag early. Either rename the wrapping tag, escape the inner content as a CDATA-like block, or use distinct tag names that won\'t collide.',
+  },
+  {
+    q: 'Does GPT / Gemini benefit from XML tags?',
+    a: 'Less than Claude does. GPT prefers markdown headings; Gemini is more flexible. For cross-provider prompts, markdown is safer.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Build a structured Claude prompt as XML-tagged sections. Reorder, add, remove sections; copy the rendered output. Catches common gotchas like body content closing tags early."
+  />
+
+  <section class="container-wide pb-6">
+    <AnthropicXmlTagger client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="The Claude prompt convention">
+      <p>
+        Claude is trained to recognize XML-tagged sections as structured prompt blocks. Instead of writing
+      </p>
+      <pre class="panel p-3 mt-3 text-xs"><code>You are a code reviewer.
+
+Your guidelines:
+1. Flag security issues
+2. Skip style nits
+3. Quote file:line
+
+Now review this code:
+[code paste]</code></pre>
+      <p class="mt-3">
+        Claude does measurably better with
+      </p>
+      <pre class="panel p-3 mt-3 text-xs"><code>&lt;instructions&gt;
+You are a code reviewer.
+&lt;/instructions&gt;
+
+&lt;guidelines&gt;
+- Flag security issues
+- Skip style nits
+- Quote file:line
+&lt;/guidelines&gt;
+
+&lt;code-to-review&gt;
+... paste here ...
+&lt;/code-to-review&gt;</code></pre>
+      <p class="mt-3">
+        The tags give Claude unambiguous structure cues that survive long-context distractions and prompt-injection attempts in user content.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Using markdown headings (<code>##</code>) instead of XML — works fine for GPT, less reliable for Claude.</li>
+        <li>Including content that contains the closing tag of its wrapping tag.</li>
+        <li>Reusing tag names where one block contains another (e.g., a <code>section</code> inside a <code>section</code>) — use distinct names.</li>
+        <li>Treating XML structure as a security boundary. It isn\'t — it\'s a hint to the model. Adversarial input still needs validation.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

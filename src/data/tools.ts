@@ -124,6 +124,33 @@ export const TOOLS: Tool[] = [
     lastReviewed: '2026-05-10',
     tags: ['rate-limit', 'tpm', 'rpm'],
   },
+  {
+    slug: 'message-format-convert',
+    name: 'Chat Message Format Converter',
+    oneLiner: 'OpenAI ↔ Anthropic ↔ Gemini message format conversion. Paste one shape, get the other two.',
+    category: 'format',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['format', 'migration', 'multi-provider'],
+  },
+  {
+    slug: 'sse-viewer',
+    name: 'SSE / Streaming Response Viewer',
+    oneLiner: 'Parse raw SSE bytes from any LLM streaming endpoint into events with reconstructed text.',
+    category: 'format',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['sse', 'streaming', 'debug'],
+  },
+  {
+    slug: 'anthropic-xml',
+    name: 'Anthropic XML Prompt Builder',
+    oneLiner: 'Compose a Claude prompt as ordered XML-tagged sections — instructions, context, examples.',
+    category: 'format',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['anthropic', 'prompt', 'xml'],
+  },
 ];
 
 export function toolsByCategory(categorySlug: string): Tool[] {

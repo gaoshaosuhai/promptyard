@@ -1,0 +1,74 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import MessageFormatConvert from '@/components/islands/MessageFormatConvert';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('message-format-convert')!;
+
+const faq = [
+  {
+    q: 'Why are these formats different?',
+    a: 'Each provider made independent choices. OpenAI keeps the system prompt as a regular message with <code>role: "system"</code>. Anthropic surfaces it as a top-level <code>system</code> field. Gemini uses <code>systemInstruction</code> + a different message-array shape (<code>contents</code> with <code>parts</code>).',
+  },
+  {
+    q: 'What about tool / function calling?',
+    a: 'OpenAI and Anthropic are both translatable here. Gemini\'s tool-calling is structurally different (functionCalls live inside parts) — the converter preserves text but not Gemini tool-call semantics. For full fidelity tool conversion, see <a href="/tools/schema-to-anthropic-tool/">JSON Schema → Anthropic Tool</a>.',
+  },
+  {
+    q: 'Is provider-specific metadata preserved?',
+    a: 'No. Anthropic cache breakpoints, OpenAI logit bias, Gemini safety settings, and similar tuning knobs are stripped. Add them back manually after conversion.',
+  },
+  {
+    q: 'Can I migrate a chat history reliably?',
+    a: 'For text-only conversations, yes. For conversations involving file attachments, vision inputs, or audio, the assets reference different shapes and you need provider-specific handling.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Paste a request body in one provider's format, see it transformed for the other two. Useful when migrating a feature, A/B-testing providers, or copying examples between docs."
+  />
+
+  <section class="container-wide pb-6">
+    <MessageFormatConvert client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="The shape differences in plain English">
+      <p>
+        <strong>OpenAI</strong>: <code>{`{ messages: [{ role, content }, ...] }`}</code>. System prompt is just a message with <code>role: "system"</code>. Tool calls live in the assistant message as a <code>tool_calls</code> array.
+      </p>
+      <p class="mt-3">
+        <strong>Anthropic</strong>: <code>{`{ system, messages: [{ role, content }, ...] }`}</code>. System prompt is hoisted to the top level. Only <code>user</code> and <code>assistant</code> roles in the messages array. Tool definitions live alongside <code>tools</code> at the top level; tool results are <code>user</code> messages with structured content.
+      </p>
+      <p class="mt-3">
+        <strong>Gemini</strong>: <code>{`{ systemInstruction, contents: [{ role, parts: [...] }] }`}</code>. The role is <code>"model"</code> instead of <code>"assistant"</code>. Each message is a sequence of <code>parts</code> — text, inline data, function calls — rather than one content string.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Forgetting that Anthropic doesn't accept a system message in the messages array — paste it as the top-level system field.</li>
+        <li>Sending <code>role: "assistant"</code> to Gemini — it ignores the message. Use <code>"model"</code>.</li>
+        <li>Assuming tool / function payload shapes are interchangeable. They're not.</li>
+        <li>Losing prompt-caching markers when converting Anthropic → OpenAI; OpenAI's caching is implicit and works differently.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

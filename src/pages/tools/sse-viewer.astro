@@ -1,0 +1,71 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import SseViewer from '@/components/islands/SseViewer';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('sse-viewer')!;
+
+const faq = [
+  {
+    q: 'Where do I get the raw SSE bytes?',
+    a: '<code>curl -N https://api.openai.com/v1/chat/completions -d \'{...}\'</code> or copy from your browser DevTools Network panel (right-click → Copy response). Paste into the textarea here.',
+  },
+  {
+    q: 'How does it know to "reconstruct" the streamed text?',
+    a: 'It probes for three known shapes: OpenAI <code>choices[0].delta.content</code>, Anthropic <code>content_block_delta.delta.text</code>, and Gemini <code>candidates[0].content.parts[0].text</code>. If your response uses a different shape, the events render fine but reconstruction stays empty.',
+  },
+  {
+    q: 'Why does the [DONE] line cause no error?',
+    a: 'Every parser handles it: it\'s the OpenAI sentinel for "stream complete". The viewer shows it as a non-JSON event without flagging it.',
+  },
+  {
+    q: 'Are partial / truncated streams handled?',
+    a: 'Yes. Events are split on blank-line boundaries; an incomplete final event without trailing blank line is parsed best-effort. Trailing partial JSON is shown as a parse error.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Paste raw SSE bytes from any LLM streaming endpoint (OpenAI, Anthropic, Gemini). Get parsed events, reconstructed assistant text, and per-event JSON viewers."
+  />
+
+  <section class="container-wide pb-6">
+    <SseViewer client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="What is SSE in LLM APIs">
+      <p>
+        Server-Sent Events is a one-way streaming protocol where the server pushes a sequence of plain-text events to the client over a long-running HTTP response. Each event is one or more <code>field: value</code> lines terminated by a blank line. LLM streaming endpoints encode each delta as one event, with the JSON payload in the <code>data:</code> field.
+      </p>
+      <p class="mt-3">
+        Compared to WebSockets, SSE is simpler — uses regular HTTP, works through proxies, supports auto-reconnect via <code>Last-Event-ID</code> — at the cost of being uni-directional. Perfect fit for "model talks, client listens".
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Splitting on single newlines instead of blank-line boundaries.</li>
+        <li>Forgetting that <code>data:</code> lines can repeat within one event — concatenate with newlines.</li>
+        <li>Passing the literal string <code>[DONE]</code> through <code>JSON.parse</code> and erroring out.</li>
+        <li>Not handling backpressure on the client; long streams can balloon memory if you store every chunk.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>
