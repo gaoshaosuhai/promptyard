@@ -6,8 +6,8 @@ Detailed task-by-task plans live in `plans/`. Phases are written one at a time; 
 
 | # | Phase | File | Status |
 |---|---|---|---|
-| 01 | Foundation & skeleton | [`plans/01-foundation.md`](plans/01-foundation.md) | ready |
-| 02 | Per-tool page template + 2 reference tools | `plans/02-tool-template.md` | sketch |
+| 01 | Foundation & skeleton | [`plans/01-foundation.md`](plans/01-foundation.md) | done (tag `phase-01-done`) |
+| 02 | Per-tool page template + 2 reference tools | (executed inline; tag `phase-02-done`) | done |
 | 03 | `/tokens/` category — 5 tools | `plans/03-token-tools.md` | sketch |
 | 04 | `/cost/` category — 5 tools | `plans/04-cost-tools.md` | sketch |
 | 05 | `/format/` category — 3 tools | `plans/05-format-tools.md` | sketch |
@@ -23,18 +23,20 @@ Detailed task-by-task plans live in `plans/`. Phases are written one at a time; 
 
 | # | Pages added | Cumulative pages | Cumulative tools |
 |---|---|---|---|
-| 01 | 5 (home + 4 compliance) | 5 | 0 |
-| 02 | 2 tool pages (base64 + token-counter) — validates per-tool template | 7 | 2 |
-| 03 | 5 tools + `/tokens/` landing | 13 | 7 |
-| 04 | 5 tools + `/cost/` landing | 19 | 12 |
-| 05 | 3 tools + `/format/` landing | 23 | 15 |
-| 06 | 5 tools + `/schema/` landing | 29 | 20 |
-| 07 | 4 tools + `/prompt/` landing | 34 | 24 |
-| 08 | 2 tools + `/mcp/` landing | 37 | 26 |
-| 09 | 10 tools + `/json/` `/regex/` `/encoding/` landings | 50 | 36 |
-| 10 | 8 compare pages | 58 | 36 |
-| 11 | 10 guide pages | 68 | 36 |
-| 12 | (launch ops, no new pages) | 68 | 36 |
+| 01 | 5 (home + 4 compliance + rss/sitemap) | 5 | 0 |
+| 02 | 2 tool pages + 9 category landings + `/tools/` index | 17 | 2 |
+| 03 | 5 token tools | 22 | 7 |
+| 04 | 5 cost tools | 27 | 12 |
+| 05 | 3 format tools | 30 | 15 |
+| 06 | 5 schema tools | 35 | 20 |
+| 07 | 4 prompt tools | 39 | 24 |
+| 08 | 2 mcp tools | 41 | 26 |
+| 09 | 10 utility tools | 51 | 36 |
+| 10 | 8 compare pages | 59 | 36 |
+| 11 | 10 guide pages | 69 | 36 |
+| 12 | (launch ops, no new pages) | 69 | 36 |
+
+Note: Phase 02 pulled the 9 category landing pages forward from their respective tool phases — once the homepage links to them, they need to exist. They render a "Tools coming soon" empty-state until the relevant phase populates the registry.
 
 (Tool count of 36 includes one extra utility — phase plans may consolidate. DESIGN.md target is 35; the plan can drop one utility orphan if needed.)
 
