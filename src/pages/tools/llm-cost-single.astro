@@ -1,0 +1,94 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import InYourCode from '@/components/tool/InYourCode.astro';
+import CostSingle from '@/components/islands/CostSingle';
+import { getTool } from '@/data/tools';
+import type { LibraryRef } from '@/data/tools';
+
+const tool = getTool('llm-cost-single')!;
+
+const libraryRefs: LibraryRef[] = [
+  {
+    name: 'Cost calc snippet',
+    language: 'js',
+    url: 'https://www.npmjs.com/package/js-tiktoken',
+    install: 'npm i js-tiktoken',
+    example: `import { encodingForModel } from 'js-tiktoken';
+
+const PRICE = { 'gpt-4o': { in: 2.5, out: 10 } };
+
+export function priceCall(text, expectedOutputTokens, model = 'gpt-4o') {
+  const inTok = encodingForModel(model).encode(text).length;
+  const p = PRICE[model];
+  return (inTok / 1e6) * p.in + (expectedOutputTokens / 1e6) * p.out;
+}`,
+  },
+];
+
+const faq = [
+  {
+    q: 'Why "expected" output tokens — can\'t we count the real ones?',
+    a: 'You only know the actual output count after the call. For pre-call budgeting, estimate based on similar past calls. <code>max_tokens</code> caps the worst case but doesn\'t predict the average.',
+  },
+  {
+    q: 'Where do prompt-caching discounts come in?',
+    a: 'OpenAI gives 50% on cache hits beyond a 1024-token threshold; Anthropic offers up to 90% off on cache reads with explicit cache breakpoints. Both apply to input cost only. This calc shows the un-cached price; reduce your real cache-hit input cost by the discount factor.',
+  },
+  {
+    q: 'What about batch APIs?',
+    a: 'OpenAI\'s Batch API is 50% off both input and output, with a 24-hour SLA. Halve the totals shown for batch workloads.',
+  },
+  {
+    q: 'How do tool / function definitions affect cost?',
+    a: 'They count as input tokens. A 5-tool schema is typically 200–800 tokens of overhead per call. Bake them into your input estimate.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Pick a model, paste your prompt (or enter a token count), set expected output length. See the per-call cost broken down by input vs output."
+  />
+
+  <section class="container-wide pb-6">
+    <CostSingle client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How LLM billing works">
+      <p>
+        Almost every chat-completion API bills per million tokens, with separate prices for input (everything you send) and output (the model's reply). Output is typically 3–5× more expensive than input. A typical 5k-token prompt + 500-token reply on GPT-4o: $0.0125 input + $0.005 output = $0.0175 per call.
+      </p>
+      <p class="mt-3">
+        For most production workloads, output cost dominates because users want detailed responses. If you can replace verbose explanations with structured JSON or tool calls, you usually pay less.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Pricing only on input. Output dominates many real workloads.</li>
+        <li>Forgetting to count tool definitions, system prompt, and conversation history in the input.</li>
+        <li>Comparing prices without comparing capabilities — GPT-3.5 is cheaper than GPT-4o-mini at input but lacks vision and has a smaller context window.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="In your code">
+      <InYourCode refs={libraryRefs} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

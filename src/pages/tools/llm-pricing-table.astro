@@ -1,0 +1,97 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import { chatModels, LAST_REVIEWED } from '@/data/models';
+import { getProvider } from '@/data/providers';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('llm-pricing-table')!;
+const rows = chatModels().sort((a, b) => a.inputPricePerMillionUsd - b.inputPricePerMillionUsd);
+
+const faq = [
+  {
+    q: 'How often is this updated?',
+    a: `Reviewed ${LAST_REVIEWED}. A scheduled GitHub Actions workflow opens an issue at the start of every month to bump prices. We deliberately don't auto-scrape — that drifts wrong silently.`,
+  },
+  {
+    q: 'Are these list prices or what I\'ll actually pay?',
+    a: 'List prices. Real bills can be lower (OpenAI batch API = 50%, Anthropic prompt caching = 90% on cache hits) or higher (egress, longer-context surcharges on Gemini). Use the per-call calculator to model your actual workload.',
+  },
+  {
+    q: 'Why no Bedrock / Vertex / Azure pricing?',
+    a: 'Resellers add their own surcharges and discounts. We cover provider-direct pricing only. For Bedrock / Vertex / Azure, multiply by the platform\'s factor (typically 1.0–1.1× direct).',
+  },
+  {
+    q: 'Why aren\'t embedding models in this table?',
+    a: 'See the embedding dimension reference under <a href="/tokens/">/tokens/</a>. They\'re a different shape (input only, no output cost) so we keep them separate.',
+  },
+];
+
+function fmt(n: number): string {
+  if (n === 0) return 'free';
+  return '$' + n.toFixed(n < 1 ? 3 : 2);
+}
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="List-price reference for chat-model APIs across major providers. Sortable rows, sourced from each provider's pricing page, manually refreshed monthly."
+  />
+
+  <section class="container-wide pb-6 overflow-x-auto">
+    <table class="w-full text-sm font-mono border-separate" style="border-spacing:0">
+      <thead>
+        <tr class="text-left text-[color:var(--color-fg-muted)]">
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)]">Model</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)]">Provider</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">Context</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">Max output</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">Input $/M</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">Output $/M</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)]">Released</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((m) => (
+          <tr class="hover:bg-[color:var(--color-bg-soft)]">
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-ink-900)]">{m.name}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-fg-muted)]">{getProvider(m.provider)?.name ?? m.provider}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">{m.contextTokens.toLocaleString()}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">{m.outputTokens.toLocaleString()}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">{fmt(m.inputPricePerMillionUsd)}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">{fmt(m.outputPricePerMillionUsd)}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-fg-dim)]">{m.releasedDate}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="mt-2 text-xs text-[color:var(--color-fg-dim)] font-mono">
+      Sorted ascending by input price. Last reviewed {LAST_REVIEWED}. Verify with the provider before betting infrastructure decisions on these numbers.
+    </p>
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How to read the prices">
+      <p>
+        Prices are quoted per 1,000,000 tokens for both input (prompt + context + tool definitions) and output (model's reply). At GPT-4o's $2.50 / $10 input/output, a 5k-token prompt with a 500-token reply costs $0.0125 + $0.005 = $0.0175 per call. Multiply by your call volume to get monthly spend.
+      </p>
+      <p class="mt-3">
+        Output tokens cost more than input tokens at almost every provider — typically 3–5×. Architectures that produce short structured outputs (JSON mode, tool calls) are usually cheaper to run than ones that ask the model to "explain in detail".
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

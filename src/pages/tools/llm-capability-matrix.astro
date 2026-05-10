@@ -1,0 +1,98 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import { chatModels, LAST_REVIEWED } from '@/data/models';
+import { getProvider } from '@/data/providers';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('llm-capability-matrix')!;
+const rows = chatModels();
+
+const capCols: { key: keyof typeof rows[0]['capabilities']; label: string; tip: string }[] = [
+  { key: 'multimodal', label: 'Multimodal', tip: 'Accepts non-text inputs (images, audio, video).' },
+  { key: 'vision', label: 'Vision', tip: 'Accepts image input.' },
+  { key: 'audio', label: 'Audio', tip: 'Accepts audio input or produces audio output.' },
+  { key: 'jsonMode', label: 'JSON mode', tip: 'Forces output to be valid JSON.' },
+  { key: 'toolCalling', label: 'Tool calling', tip: 'Native function / tool calling support.' },
+];
+
+const faq = [
+  {
+    q: 'What does "JSON mode" mean exactly?',
+    a: 'A guarantee that the model returns syntactically valid JSON. Doesn\'t guarantee it conforms to your schema — that\'s what tool calling + JSON Schema gives you. OpenAI calls it <code>response_format: { type: "json_object" }</code>; Anthropic surfaces it via tool calling.',
+  },
+  {
+    q: 'What about reasoning / chain-of-thought modes?',
+    a: 'Not yet a column. Reasoning capability is currently a model-level distinction (o1, o3, Claude\'s extended thinking) rather than a flag. We\'ll add a "reasoning" column when the row count of reasoning-equipped models warrants it.',
+  },
+  {
+    q: 'Why does Claude show audio = false but it can transcribe audio in some clients?',
+    a: 'The matrix tracks API-native capability, not what client wrappers (e.g., Claude Desktop with audio attachments) layer on top. Claude\'s API doesn\'t take raw audio yet.',
+  },
+];
+
+function check(v: boolean): string {
+  return v ? '●' : '○';
+}
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="At-a-glance which frontier models support which input modalities, structured output formats, and tool calling. Reviewed monthly."
+  />
+
+  <section class="container-wide pb-6 overflow-x-auto">
+    <table class="w-full text-sm font-mono border-separate" style="border-spacing:0">
+      <thead>
+        <tr class="text-left text-[color:var(--color-fg-muted)]">
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)]">Model</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)]">Provider</th>
+          {capCols.map((c) => (
+            <th class="px-3 py-2 border-b border-[color:var(--color-border)] text-center" title={c.tip}>{c.label}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((m) => (
+          <tr class="hover:bg-[color:var(--color-bg-soft)]">
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-ink-900)]">{m.name}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-fg-muted)]">{getProvider(m.provider)?.name ?? m.provider}</td>
+            {capCols.map((c) => (
+              <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-center text-lg" style={{ color: m.capabilities[c.key] ? 'var(--color-accent-cyan-500)' : 'var(--color-paper-300)' }}>
+                {check(m.capabilities[c.key])}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="mt-2 text-xs text-[color:var(--color-fg-dim)] font-mono">
+      <span class="text-[color:var(--color-accent-cyan-500)]">●</span> supported · <span class="text-[color:var(--color-paper-300)]">○</span> not supported. Last reviewed {LAST_REVIEWED}.
+    </p>
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="Pick the cheapest model that has every flag you need">
+      <p>
+        For most production workloads the right question isn't "which model is best" but "which model is cheapest that supports the flags I need". If you need vision + tool calling + JSON mode, GPT-4o-mini ($0.15 / $0.60) gives you all three at a fraction of GPT-4o's price.
+      </p>
+      <p class="mt-3">
+        Eval the cheapest qualifying model on your task before reaching for a flagship. The capability matrix narrows the list; an eval picks the winner.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

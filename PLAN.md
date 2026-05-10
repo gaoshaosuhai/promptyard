@@ -9,7 +9,7 @@ Detailed task-by-task plans live in `plans/`. Phases are written one at a time; 
 | 01 | Foundation & skeleton | [`plans/01-foundation.md`](plans/01-foundation.md) | done (tag `phase-01-done`) |
 | 02 | Per-tool page template + 2 reference tools | (executed inline; tag `phase-02-done`) | done |
 | 03 | `/tokens/` category — 4 tools (token-visualizer consolidated into token-counter) | (executed inline; tag `phase-03-done`) | done |
-| 04 | `/cost/` category — 5 tools | `plans/04-cost-tools.md` | sketch |
+| 04 | `/cost/` category — 5 tools | (executed inline; tag `phase-04-done`) | done |
 | 05 | `/format/` category — 3 tools | `plans/05-format-tools.md` | sketch |
 | 06 | `/schema/` category — 5 tools | `plans/06-schema-tools.md` | sketch |
 | 07 | `/prompt/` category — 4 tools | `plans/07-prompt-tools.md` | sketch |

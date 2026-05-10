@@ -1,0 +1,71 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import CostMonthly from '@/components/islands/CostMonthly';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('llm-cost-monthly')!;
+
+const faq = [
+  {
+    q: 'Why is the cheapest model highlighted but not always the right answer?',
+    a: 'Cost ranking ignores quality. DeepSeek V3 might be 10× cheaper than GPT-4o for your workload but produce worse JSON-mode outputs. Eval first, optimise cost second.',
+  },
+  {
+    q: 'How accurate is the prompt-caching discount?',
+    a: 'For OpenAI, 50% off cached input is the documented number. For Anthropic, "up to 90%" depends on cache breakpoints and TTL. The default 50% is a conservative middle ground; tune for your provider.',
+  },
+  {
+    q: 'What about embeddings, vector DB, hosting?',
+    a: 'Not included. Those are flat-ish costs (per GB stored, per query). Add them separately. For most LLM-heavy workloads, inference dominates the bill.',
+  },
+  {
+    q: 'How do I think about cost growth at 10× volume?',
+    a: 'It\'s linear at list price, sub-linear with caching. If you hit serious volume (~$10k/mo+), negotiate enterprise pricing — providers will discount significantly.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Plug in your daily request volume and average token sizes. See monthly spend per model side-by-side, with optional prompt-caching discount factored in."
+  />
+
+  <section class="container-wide pb-6">
+    <CostMonthly client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How to use this">
+      <p>
+        Start with a realistic <em>requests per day</em> number — count actual production traffic, not optimistic projections. Set average input tokens to your typical prompt size (system + RAG context + user message). Average output is whatever your responses look like in production.
+      </p>
+      <p class="mt-3">
+        If you've enabled prompt caching, set the cache hit rate based on your traffic pattern. Repeated system prompts on similar requests = high hit rate (50–90%). Highly varied per-request prompts = low hit rate (5–20%).
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Forgetting that output tokens dominate cost in many workloads.</li>
+        <li>Sizing on optimistic "10× growth" projections rather than measured traffic.</li>
+        <li>Counting only one model when shipping a router that fans out across several.</li>
+        <li>Ignoring the long tail — that one user who asks for 30k-token essays.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>
