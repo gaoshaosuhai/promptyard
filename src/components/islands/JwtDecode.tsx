@@ -40,7 +40,7 @@ export default function JwtDecode() {
     <div className="space-y-4">
       <div>
         <label htmlFor="jw-in" className="text-xs uppercase tracking-wide font-mono text-[color:var(--color-fg-muted)] block mb-1.5">JWT</label>
-        <textarea id="jw-in" value={token} onChange={(e) => setToken(e.target.value)} spellCheck={false} className="w-full h-32 panel p-3 font-mono text-xs leading-relaxed resize-y break-all" />
+        <textarea id="jw-in" value={token} onChange={(e) => setToken(e.target.value)} spellCheck={false} className="w-full h-96 panel p-3 font-mono text-xs leading-relaxed resize-y break-all" />
       </div>
 
       {result && 'error' in result && result.error && (

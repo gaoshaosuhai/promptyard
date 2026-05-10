@@ -94,7 +94,7 @@ export default function PromptAnalyzer() {
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           spellCheck={false}
-          className="w-full h-56 panel p-3 font-mono text-xs leading-relaxed resize-y"
+          className="w-full h-96 panel p-3 font-mono text-xs leading-relaxed resize-y"
         />
       </div>
 

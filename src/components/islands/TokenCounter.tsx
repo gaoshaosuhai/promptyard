@@ -83,7 +83,7 @@ export default function TokenCounter() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           spellCheck={false}
-          className="w-full h-48 panel p-3 font-mono text-sm leading-relaxed resize-y"
+          className="w-full h-80 panel p-3 font-mono text-sm leading-relaxed resize-y"
         />
       </div>
 

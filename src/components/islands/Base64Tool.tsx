@@ -88,7 +88,7 @@ export default function Base64Tool() {
             onChange={(e) => setInput(e.target.value)}
             placeholder={mode === 'encode' ? 'Paste text to encode…' : 'Paste base64 to decode…'}
             spellCheck={false}
-            className="w-full h-56 panel p-3 font-mono text-sm leading-relaxed resize-y"
+            className="w-full h-96 panel p-3 font-mono text-sm leading-relaxed resize-y"
           />
           <div className="mt-1 text-xs font-mono text-[color:var(--color-fg-dim)]">
             {charCount} chars · {byteCount} bytes
@@ -103,7 +103,7 @@ export default function Base64Tool() {
             value={result.output}
             readOnly
             placeholder="Output appears here."
-            className="w-full h-56 panel p-3 font-mono text-sm leading-relaxed resize-y bg-[color:var(--color-bg-soft)]"
+            className="w-full h-96 panel p-3 font-mono text-sm leading-relaxed resize-y bg-[color:var(--color-bg-soft)]"
           />
           <div className="mt-1 flex items-center gap-3 text-xs font-mono">
             <span className="text-[color:var(--color-fg-dim)]">{result.output.length} chars · {outBytes} bytes</span>

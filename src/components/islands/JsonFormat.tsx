@@ -42,7 +42,7 @@ export default function JsonFormat() {
       <div className="grid gap-3 lg:grid-cols-2">
         <div>
           <label htmlFor="jf-in" className="text-xs uppercase tracking-wide font-mono text-[color:var(--color-fg-muted)] block mb-1.5">Input</label>
-          <textarea id="jf-in" value={raw} onChange={(e) => setRaw(e.target.value)} spellCheck={false} className="w-full h-72 panel p-3 font-mono text-xs leading-relaxed resize-y" />
+          <textarea id="jf-in" value={raw} onChange={(e) => setRaw(e.target.value)} spellCheck={false} className="w-full h-[28rem] panel p-3 font-mono text-xs leading-relaxed resize-y" />
           <div className="mt-1 text-xs font-mono text-[color:var(--color-fg-dim)]">{result.size.in.toLocaleString()} chars</div>
         </div>
         <div>
@@ -50,7 +50,7 @@ export default function JsonFormat() {
             <label className="text-xs uppercase tracking-wide font-mono text-[color:var(--color-fg-muted)]">Output</label>
             {result.output && <button type="button" onClick={() => navigator.clipboard.writeText(result.output)} className="text-xs font-mono text-[color:var(--color-accent-cyan-500)]">Copy</button>}
           </div>
-          <textarea value={result.output} readOnly className="w-full h-72 panel p-3 font-mono text-xs leading-relaxed resize-y bg-[color:var(--color-bg-soft)]" />
+          <textarea value={result.output} readOnly className="w-full h-[28rem] panel p-3 font-mono text-xs leading-relaxed resize-y bg-[color:var(--color-bg-soft)]" />
           <div className="mt-1 text-xs font-mono text-[color:var(--color-fg-dim)]">
             {result.size.out.toLocaleString()} chars
             {result.size.in > 0 && result.size.out > 0 && (

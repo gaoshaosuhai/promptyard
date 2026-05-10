@@ -19,7 +19,7 @@ const faq = [
 
 <BaseLayout title={tool.name} description={tool.oneLiner}>
   <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Decode JWT header and payload, see expiration status, issued-at, and not-before claims. No signature verification — that's a server's job." />
-  <section class="container-wide pb-6"><JwtDecode client:load /></section>
+  <section class="container-tool pb-6"><JwtDecode client:load /></section>
   <article class="container-wide pb-20 max-w-prose">
     <ToolSection heading="JWT in one paragraph"><p>A JWT is three base64-url-encoded segments joined by dots: header, payload, signature. Header declares the algorithm. Payload carries the claims (subject, expiration, custom data). Signature is the issuer\'s tamper-proof seal. The first two are public — base64 is encoding, not encryption. Treating JWT contents as secret is a recipe for sensitive-data leaks.</p></ToolSection>
     <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>

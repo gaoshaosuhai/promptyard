@@ -51,7 +51,7 @@ export default function TokenMultiCompare() {
           value={text}
           onChange={(e) => setText(e.target.value)}
           spellCheck={false}
-          className="w-full h-40 panel p-3 font-mono text-sm leading-relaxed resize-y"
+          className="w-full h-[28rem] panel p-3 font-mono text-sm leading-relaxed resize-y"
         />
         <div className="mt-1 text-xs font-mono text-[color:var(--color-fg-dim)]">
           {charCount.toLocaleString()} chars · {byteCount.toLocaleString()} bytes

@@ -19,7 +19,7 @@ const faq = [
 
 <BaseLayout title={tool.name} description={tool.oneLiner}>
   <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Convert between JSON and YAML losslessly. Preserves scalar types, indentation, and ordering." />
-  <section class="container-wide pb-6"><JsonYaml client:load /></section>
+  <section class="container-tool pb-6"><JsonYaml client:load /></section>
   <article class="container-wide pb-20 max-w-prose">
     <ToolSection heading="How it works"><p>Powered by <a href="https://www.npmjs.com/package/yaml" target="_blank" rel="noopener">eemeli/yaml</a>, the de facto JS YAML parser. Both directions are lossless for spec-conforming input — every JSON document round-trips through YAML and back.</p></ToolSection>
     <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>

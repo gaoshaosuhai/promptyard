@@ -65,14 +65,14 @@ export default function JsonCsv() {
       <div className="grid gap-3 lg:grid-cols-2">
         <div>
           <label className="text-xs uppercase tracking-wide font-mono text-[color:var(--color-fg-muted)] block mb-1.5">Input</label>
-          <textarea value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} className="w-full h-72 panel p-3 font-mono text-xs leading-relaxed resize-y" />
+          <textarea value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} className="w-full h-[28rem] panel p-3 font-mono text-xs leading-relaxed resize-y" />
         </div>
         <div>
           <div className="flex items-baseline justify-between mb-1.5">
             <label className="text-xs uppercase tracking-wide font-mono text-[color:var(--color-fg-muted)]">Output</label>
             {result.output && <button type="button" onClick={() => navigator.clipboard.writeText(result.output)} className="text-xs font-mono text-[color:var(--color-accent-cyan-500)]">Copy</button>}
           </div>
-          <textarea value={result.output} readOnly className="w-full h-72 panel p-3 font-mono text-xs leading-relaxed resize-y bg-[color:var(--color-bg-soft)]" />
+          <textarea value={result.output} readOnly className="w-full h-[28rem] panel p-3 font-mono text-xs leading-relaxed resize-y bg-[color:var(--color-bg-soft)]" />
           <div className="mt-1 text-xs font-mono text-[color:var(--color-fg-dim)]">{result.rows} row{result.rows === 1 ? '' : 's'}</div>
         </div>
       </div>

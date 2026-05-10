@@ -52,14 +52,14 @@ export default function UrlEncode() {
       <div className="grid gap-3 md:grid-cols-2">
         <div>
           <label className="text-xs uppercase tracking-wide font-mono text-[color:var(--color-fg-muted)] block mb-1.5">Input</label>
-          <textarea value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} className="w-full h-40 panel p-3 font-mono text-sm leading-relaxed resize-y" />
+          <textarea value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} className="w-full h-[28rem] panel p-3 font-mono text-sm leading-relaxed resize-y" />
         </div>
         <div>
           <div className="flex items-baseline justify-between mb-1.5">
             <label className="text-xs uppercase tracking-wide font-mono text-[color:var(--color-fg-muted)]">Output</label>
             {result.output && <button type="button" onClick={() => navigator.clipboard.writeText(result.output)} className="text-xs font-mono text-[color:var(--color-accent-cyan-500)]">Copy</button>}
           </div>
-          <textarea value={result.output} readOnly className="w-full h-40 panel p-3 font-mono text-sm leading-relaxed resize-y bg-[color:var(--color-bg-soft)]" />
+          <textarea value={result.output} readOnly className="w-full h-[28rem] panel p-3 font-mono text-sm leading-relaxed resize-y bg-[color:var(--color-bg-soft)]" />
         </div>
       </div>
 

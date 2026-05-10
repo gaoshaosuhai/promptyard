@@ -90,7 +90,7 @@ export default function SseViewer() {
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           spellCheck={false}
-          className="w-full h-48 panel p-3 font-mono text-xs leading-relaxed resize-y"
+          className="w-full h-80 panel p-3 font-mono text-xs leading-relaxed resize-y"
         />
       </div>
 

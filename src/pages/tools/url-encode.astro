@@ -18,7 +18,7 @@ const faq = [
 
 <BaseLayout title={tool.name} description={tool.oneLiner}>
   <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="URL encode and decode with three variants: encodeURIComponent (query values), encodeURI (whole URIs), and form-urlencoded (HTML form submission)." />
-  <section class="container-wide pb-6"><UrlEncode client:load /></section>
+  <section class="container-tool pb-6"><UrlEncode client:load /></section>
   <article class="container-wide pb-20 max-w-prose">
     <ToolSection heading="Which variant when"><ul class="space-y-1 list-disc pl-5"><li><strong>encodeURIComponent</strong>: building a query string. <code>{'?q=${encodeURIComponent(value)}'}</code></li><li><strong>encodeURI</strong>: cleaning up an entire URL that may contain spaces or non-ASCII path segments.</li><li><strong>form-urlencoded</strong>: matching what HTML forms send, often what backends decode.</li></ul></ToolSection>
     <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>

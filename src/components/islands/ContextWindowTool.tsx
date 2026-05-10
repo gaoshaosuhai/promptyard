@@ -94,7 +94,7 @@ export default function ContextWindowTool() {
           onChange={(e) => setText(e.target.value)}
           placeholder="Paste your prompt + context here…"
           spellCheck={false}
-          className="w-full h-48 panel p-3 font-mono text-sm leading-relaxed resize-y"
+          className="w-full h-80 panel p-3 font-mono text-sm leading-relaxed resize-y"
         />
       </div>
 

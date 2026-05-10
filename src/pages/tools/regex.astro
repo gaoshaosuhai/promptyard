@@ -19,7 +19,7 @@ const faq = [
 
 <BaseLayout title={tool.name} description={tool.oneLiner}>
   <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Test JavaScript-flavour regex patterns against text. Live highlighting, capture group breakdown, flag toggles for global / case-insensitive / multiline / dotall / unicode." />
-  <section class="container-wide pb-6"><RegexTester client:load /></section>
+  <section class="container-tool pb-6"><RegexTester client:load /></section>
   <article class="container-wide pb-20 max-w-prose">
     <ToolSection heading="Flag cheatsheet"><ul class="space-y-1 list-disc pl-5"><li><code>g</code> — find all matches (otherwise just first)</li><li><code>i</code> — case insensitive</li><li><code>m</code> — <code>^</code>/<code>$</code> match line boundaries, not just doc boundaries</li><li><code>s</code> — <code>.</code> matches newlines</li><li><code>u</code> — unicode mode (required for <code>{'\\p{...}'}</code>)</li></ul></ToolSection>
     <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>

@@ -69,7 +69,7 @@ export default function PromptBuilder() {
             value={template}
             onChange={(e) => setTemplate(e.target.value)}
             spellCheck={false}
-            className="w-full h-72 panel p-3 font-mono text-xs leading-relaxed resize-y"
+            className="w-full h-[28rem] panel p-3 font-mono text-xs leading-relaxed resize-y"
           />
           <div className="mt-1 text-xs font-mono text-[color:var(--color-fg-dim)]">
             Referenced: {referenced.length === 0 ? '—' : referenced.join(', ')}

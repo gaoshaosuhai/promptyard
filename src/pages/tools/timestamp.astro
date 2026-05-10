@@ -19,7 +19,7 @@ const faq = [
 
 <BaseLayout title={tool.name} description={tool.oneLiner}>
   <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Convert between unix timestamps (seconds or ms) and human dates (ISO, RFC, local). Live current-time display." />
-  <section class="container-wide pb-6"><TimestampConvert client:load /></section>
+  <section class="container-tool pb-6"><TimestampConvert client:load /></section>
   <article class="container-wide pb-20 max-w-prose">
     <ToolSection heading="The two-second-vs-ms gotcha"><p>The single biggest source of timestamp bugs is mixing seconds and milliseconds. Unix timestamps are traditionally seconds; JavaScript\'s <code>Date</code> uses milliseconds. Most language standard libraries lean one way or the other, so when you cross language or system boundaries, double-check. A unit dropdown is provided here for exactly this reason.</p></ToolSection>
     <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>

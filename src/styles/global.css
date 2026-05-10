@@ -109,6 +109,18 @@
     .container-wide { padding-inline: 2rem; }
   }
 
+  /* Container width for the tool itself — wider than prose so the workspace
+     dominates the viewport on large monitors. */
+  .container-tool {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .container-tool { padding-inline: 2rem; }
+  }
+
   /* Card surface — flat by default. Border only on hover / focused use. */
   .panel {
     background: var(--color-paper-50);

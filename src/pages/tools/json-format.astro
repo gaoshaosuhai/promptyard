@@ -19,7 +19,7 @@ const faq = [
 
 <BaseLayout title={tool.name} description={tool.oneLiner}>
   <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Pretty-print, minify, or validate JSON. Strict spec — catches trailing commas, unquoted keys, comments at the source." />
-  <section class="container-wide pb-6"><JsonFormat client:load /></section>
+  <section class="container-tool pb-6"><JsonFormat client:load /></section>
   <article class="container-wide pb-20 max-w-prose">
     <ToolSection heading="How it works"><p>Pretty mode parses the JSON and re-emits it with consistent indentation. Minify drops all whitespace for the smallest possible payload (about 15–25% smaller for typical config files). Errors include a position pointer — paste the message into your editor and jump straight to the problem.</p></ToolSection>
     <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>

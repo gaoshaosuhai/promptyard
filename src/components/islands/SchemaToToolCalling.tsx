@@ -122,7 +122,7 @@ export default function SchemaToToolCalling({ defaultTarget, showTargetToggle = 
             value={schema}
             onChange={(e) => setSchema(e.target.value)}
             spellCheck={false}
-            className="w-full h-72 panel p-3 font-mono text-xs leading-relaxed resize-y"
+            className="w-full h-[28rem] panel p-3 font-mono text-xs leading-relaxed resize-y"
           />
         </div>
         <div>
@@ -141,7 +141,7 @@ export default function SchemaToToolCalling({ defaultTarget, showTargetToggle = 
           <textarea
             value={result.output}
             readOnly
-            className="w-full h-72 panel p-3 font-mono text-xs leading-relaxed resize-y bg-[color:var(--color-bg-soft)]"
+            className="w-full h-[28rem] panel p-3 font-mono text-xs leading-relaxed resize-y bg-[color:var(--color-bg-soft)]"
           />
         </div>
       </div>

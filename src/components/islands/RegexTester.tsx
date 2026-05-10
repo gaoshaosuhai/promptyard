@@ -75,7 +75,7 @@ export default function RegexTester() {
 
       <div>
         <label htmlFor="rg-text" className="text-xs uppercase tracking-wide font-mono text-[color:var(--color-fg-muted)] block mb-1.5">Test text</label>
-        <textarea id="rg-text" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} className="w-full h-40 panel p-3 font-mono text-sm leading-relaxed resize-y" />
+        <textarea id="rg-text" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} className="w-full h-[28rem] panel p-3 font-mono text-sm leading-relaxed resize-y" />
       </div>
 
       <div>

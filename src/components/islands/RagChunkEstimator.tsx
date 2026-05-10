@@ -88,7 +88,7 @@ export default function RagChunkEstimator() {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Paste a representative sample of your corpus (one document is fine)…"
           spellCheck={false}
-          className="w-full h-40 panel p-3 font-mono text-sm leading-relaxed resize-y"
+          className="w-full h-[28rem] panel p-3 font-mono text-sm leading-relaxed resize-y"
         />
       ) : (
         <input
