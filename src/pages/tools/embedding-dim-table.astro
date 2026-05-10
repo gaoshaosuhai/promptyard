@@ -1,0 +1,143 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import InYourCode from '@/components/tool/InYourCode.astro';
+import { embeddingModels, MODELS, LAST_REVIEWED } from '@/data/models';
+import { getProvider } from '@/data/providers';
+import { getTool } from '@/data/tools';
+import type { LibraryRef } from '@/data/tools';
+
+const tool = getTool('embedding-dim-table')!;
+const rows = embeddingModels();
+
+// Group by provider for the table.
+const byProvider = new Map<string, typeof rows>();
+for (const m of rows) {
+  const arr = byProvider.get(m.provider) ?? [];
+  arr.push(m);
+  byProvider.set(m.provider, arr);
+}
+
+const libraryRefs: LibraryRef[] = [
+  {
+    name: 'OpenAI Node SDK',
+    language: 'js',
+    url: 'https://www.npmjs.com/package/openai',
+    install: 'npm i openai',
+    example: `import OpenAI from 'openai';
+const openai = new OpenAI();
+
+const res = await openai.embeddings.create({
+  model: 'text-embedding-3-small',
+  input: 'hello world',
+});
+console.log(res.data[0].embedding.length); // 1536`,
+  },
+  {
+    name: 'Voyage AI Python',
+    language: 'python',
+    url: 'https://pypi.org/project/voyageai/',
+    install: 'pip install voyageai',
+    example: `import voyageai
+vo = voyageai.Client()
+result = vo.embed(['hello world'], model='voyage-3')
+print(len(result.embeddings[0]))`,
+  },
+];
+
+const faq = [
+  {
+    q: 'Why does dimension matter?',
+    a: 'It dictates index size and query speed in your vector store. A 3072-dim embedding takes 2× the disk and ~2× the cosine-similarity compute of a 1536-dim one. Higher dims aren\'t universally better — they trade cost for marginal recall gains.',
+  },
+  {
+    q: 'Can I shorten OpenAI\'s 3072-dim embeddings?',
+    a: 'Yes. <code>text-embedding-3-large</code> supports the <code>dimensions</code> parameter to truncate the output. The model was trained with Matryoshka representations so the truncated vector retains most of the semantic signal. 1536, 1024, even 256 all work.',
+  },
+  {
+    q: 'Are dimensions comparable across providers?',
+    a: 'No. A 1536-dim OpenAI embedding and a 1536-dim Cohere embedding live in completely different vector spaces — you cannot compare them with cosine similarity. Stick to one provider per index.',
+  },
+  {
+    q: 'How do I migrate from <code>ada-002</code> to <code>3-small</code>?',
+    a: 'Re-embed everything. Even though both are 1536-dim, the underlying spaces differ. Migration is a one-time backfill: re-embed your corpus, build a new index, swap traffic.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Reference table of embedding model output dimensions, max input tokens, and per-million-token pricing. Use it to size your vector store and budget your indexing costs."
+  />
+
+  <section class="container-wide pb-6 overflow-x-auto">
+    <table class="w-full text-sm font-mono border-separate" style="border-spacing:0">
+      <thead>
+        <tr class="text-left text-[color:var(--color-fg-muted)]">
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)]">Model</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)]">Provider</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">Dim</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">Max input tokens</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">$/M tokens</th>
+          <th class="px-3 py-2 border-b border-[color:var(--color-border)]">Released</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((m) => (
+          <tr class="hover:bg-[color:var(--color-bg-soft)]">
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-ink-900)]">{m.name}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-fg-muted)]">{getProvider(m.provider)?.name ?? m.provider}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">{m.embeddingDim?.toLocaleString()}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">{m.contextTokens.toLocaleString()}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-right">${m.inputPricePerMillionUsd}</td>
+            <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-fg-dim)]">{m.releasedDate}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="mt-2 text-xs text-[color:var(--color-fg-dim)] font-mono">
+      Last reviewed {LAST_REVIEWED}. Verify with the provider before basing infrastructure decisions on these values.
+    </p>
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How dimensions affect cost">
+      <p>
+        Vector dimensions are the size of each embedding's output array. A 1536-dim model produces vectors with 1536 floating-point numbers; a 3072-dim model doubles that. Storage and similarity-search compute scale linearly with dimension.
+      </p>
+      <p class="mt-3">
+        For a 1M-document corpus at float32: 1536-dim ≈ 6 GB, 3072-dim ≈ 12 GB. Add HNSW or IVF index overhead and the gap widens. Halving dimensions can also speed up cosine queries 2× — meaningful at scale.
+      </p>
+      <p class="mt-3">
+        OpenAI's <code>text-embedding-3-large</code> supports <em>Matryoshka truncation</em>: ask the API for fewer dimensions and the model returns a prefix-truncated vector that retains most of the semantic signal. Common choices: 3072 (full), 1536, 1024, 512, 256.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Mixing embeddings from different providers in the same index — vectors aren't comparable across vector spaces.</li>
+        <li>Treating <code>ada-002</code> and <code>3-small</code> as drop-in compatible just because both are 1536-dim — they're trained differently.</li>
+        <li>Defaulting to the largest dimension "for accuracy" without measuring recall — for many use cases 1536 matches 3072 within margin.</li>
+        <li>Forgetting the max input token limit. Embedding APIs truncate or reject input over the limit; chunk first.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="In your code">
+      <InYourCode refs={libraryRefs} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

@@ -1,0 +1,112 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import InYourCode from '@/components/tool/InYourCode.astro';
+import RagChunkEstimator from '@/components/islands/RagChunkEstimator';
+import { getTool } from '@/data/tools';
+import type { LibraryRef } from '@/data/tools';
+
+const tool = getTool('rag-chunk-estimator')!;
+
+const libraryRefs: LibraryRef[] = [
+  {
+    name: 'LangChain RecursiveCharacterTextSplitter',
+    language: 'js',
+    url: 'https://www.npmjs.com/package/@langchain/textsplitters',
+    install: 'npm i @langchain/textsplitters',
+    example: `import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
+
+const splitter = new RecursiveCharacterTextSplitter({
+  chunkSize: 500,
+  chunkOverlap: 50,
+});
+const chunks = await splitter.splitText(longText);
+console.log(chunks.length);`,
+  },
+  {
+    name: 'LlamaIndex SentenceSplitter',
+    language: 'python',
+    url: 'https://pypi.org/project/llama-index-core/',
+    install: 'pip install llama-index-core',
+    example: `from llama_index.core.node_parser import SentenceSplitter
+
+splitter = SentenceSplitter(chunk_size=500, chunk_overlap=50)
+nodes = splitter.get_nodes_from_documents(docs)
+print(len(nodes))`,
+  },
+];
+
+const faq = [
+  {
+    q: 'How does the math work?',
+    a: 'Stride = chunk_size − overlap. For total T tokens: chunks ≈ ceil((T − overlap) / stride). Embed tokens = chunks × chunk_size, since each chunk re-embeds its overlap with neighbours.',
+  },
+  {
+    q: 'What chunk size should I use?',
+    a: '300–800 tokens is a reasonable default. Smaller chunks improve recall on narrow questions; larger chunks preserve more context per match. Pair with reranking if you go small.',
+  },
+  {
+    q: 'How much overlap is right?',
+    a: '10–20% of chunk size is a common starting point (e.g., 50–100 tokens for 500-token chunks). Larger overlap costs more to embed and store but reduces "answer split across boundary" failures.',
+  },
+  {
+    q: 'Why does the embed-token total exceed the corpus total?',
+    a: 'Overlap. Each overlapping region gets embedded in two neighbouring chunks. Storage and embedding cost are proportional to embed tokens, not corpus tokens.',
+  },
+  {
+    q: 'Does the tool match my embedding model\'s tokenizer exactly?',
+    a: 'Close enough for sizing. We use o200k tokenizer; embedding-3 family uses cl100k. The chunk count differs by a few percent in either direction. For exact byte-precise sizing, run your real splitter and count.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Quickly estimate how many chunks your corpus produces given a chunk size and overlap. Pair with the cost calculator to budget embedding and indexing spend."
+  />
+
+  <section class="container-wide pb-6">
+    <RagChunkEstimator client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How chunking math works">
+      <p>
+        With chunk size <code>C</code> and overlap <code>O</code>, you advance through the corpus by a stride of <code>C − O</code>. For a corpus of <code>T</code> tokens, the number of chunks is approximately <code>ceil((T − O) / (C − O))</code>. The first chunk uses tokens 0 to <code>C</code>; the second uses tokens <code>C − O</code> to <code>2C − O</code>; and so on.
+      </p>
+      <p class="mt-3">
+        Embedding cost scales with <em>embed tokens</em> — chunks × chunk size — not corpus tokens. With 50% overlap you embed roughly 2× the corpus. With no overlap, exactly 1×. Pick overlap deliberately.
+      </p>
+      <p class="mt-3">
+        Real splitters (LangChain, LlamaIndex) chunk at sentence or paragraph boundaries, so chunks are slightly smaller than the target. Treat this estimator's number as an upper bound; reality is within a few percent.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Setting overlap ≥ chunk size — the splitter never advances and chunks balloon to infinity.</li>
+        <li>Using a chunk size larger than your embedding model's max input (8191 for OpenAI). The API rejects or truncates silently.</li>
+        <li>Re-embedding the entire corpus on every minor change. Use content-hashed chunks so unchanged chunks aren't re-embedded.</li>
+        <li>Forgetting to budget for re-indexing. If you tweak chunk size after launch, your full corpus needs re-embedding.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="In your code">
+      <InYourCode refs={libraryRefs} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

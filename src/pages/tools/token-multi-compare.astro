@@ -1,0 +1,94 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import InYourCode from '@/components/tool/InYourCode.astro';
+import TokenMultiCompare from '@/components/islands/TokenMultiCompare';
+import { getTool } from '@/data/tools';
+import type { LibraryRef } from '@/data/tools';
+
+const tool = getTool('token-multi-compare')!;
+
+const libraryRefs: LibraryRef[] = [
+  {
+    name: 'js-tiktoken',
+    language: 'js',
+    url: 'https://www.npmjs.com/package/js-tiktoken',
+    install: 'npm i js-tiktoken',
+    example: `import { encodingForModel } from 'js-tiktoken';
+
+function compareModels(text) {
+  return ['gpt-4o', 'gpt-4-turbo', 'gpt-3.5-turbo'].map(m => ({
+    model: m,
+    tokens: encodingForModel(m).encode(text).length,
+  }));
+}`,
+  },
+];
+
+const faq = [
+  {
+    q: 'Why does GPT-4o usually count fewer tokens than GPT-3.5?',
+    a: 'GPT-4o uses <code>o200k_base</code>, which has roughly twice the vocabulary of <code>cl100k_base</code> (used by GPT-4 / GPT-3.5). Larger vocab packs more text per token, especially for multilingual content.',
+  },
+  {
+    q: 'How accurate are the Claude / Gemini rows?',
+    a: 'They\'re approximations using OpenAI\'s tokenizer as a proxy. In practice it\'s within ~10% for most English content; CJK can drift further. For accurate sizing, call Anthropic\'s <code>count_tokens</code> or Gemini\'s tokenization endpoint server-side.',
+  },
+  {
+    q: 'Why care about the difference?',
+    a: 'Two reasons: cost (you pay per input + output token) and context fit (different models have different windows). A prompt that fits comfortably in GPT-4o (128k) can still cost less to run on GPT-4o-mini, but might balloon at GPT-3.5 if it has heavy CJK content.',
+  },
+  {
+    q: 'Why doesn\'t the page show DeepSeek / Mistral / Cohere?',
+    a: 'Their tokenizers aren\'t available as a JS package today. We could approximate but the approximation drifts more than for the OpenAI-aligned families. We\'d rather omit than mislead.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Side-by-side token counts for the same input across major models. Useful when picking which model to ship a feature on."
+  />
+
+  <section class="container-wide pb-6">
+    <TokenMultiCompare client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="Why counts differ across models">
+      <p>
+        Each model family is trained with its own BPE tokenizer. OpenAI's <code>o200k_base</code> (GPT-4o family) has ~200,000 sub-word units; <code>cl100k_base</code> (GPT-4, GPT-3.5) has ~100,000. Larger vocabularies map more characters to a single token, which means lower token counts for the same input — especially for non-English text where common multi-character sequences get their own merged token.
+      </p>
+      <p class="mt-3">
+        For pure English, the gap is usually 5–15%. For CJK or code, the o200k tokenizer can be 30–50% denser. That's why the same RAG passage might cost noticeably different amounts on GPT-4o vs GPT-3.5.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Estimating token cost on one model and shipping with another, then being surprised by the bill.</li>
+        <li>Trusting a "Claude tokenizer" npm package that's actually just <code>tiktoken</code> renamed.</li>
+        <li>Forgetting that tool / function definitions count as input tokens too.</li>
+        <li>Comparing chars, not tokens. Char-based estimates miss the real cost driver by a wide margin.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="In your code">
+      <InYourCode refs={libraryRefs} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

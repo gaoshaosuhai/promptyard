@@ -1,0 +1,110 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import InYourCode from '@/components/tool/InYourCode.astro';
+import ContextWindowTool from '@/components/islands/ContextWindowTool';
+import { getTool } from '@/data/tools';
+import type { LibraryRef } from '@/data/tools';
+
+const tool = getTool('context-window')!;
+
+const libraryRefs: LibraryRef[] = [
+  {
+    name: 'js-tiktoken',
+    language: 'js',
+    url: 'https://www.npmjs.com/package/js-tiktoken',
+    install: 'npm i js-tiktoken',
+    example: `import { encodingForModel } from 'js-tiktoken';
+
+function fitsInContext(text, model = 'gpt-4o', reservedOutput = 2048) {
+  const ctx = { 'gpt-4o': 128000, 'gpt-4o-mini': 128000 }[model];
+  const used = encodingForModel(model).encode(text).length;
+  return used + reservedOutput <= ctx;
+}`,
+  },
+  {
+    name: 'Anthropic count_tokens',
+    language: 'python',
+    url: 'https://docs.anthropic.com/en/api/messages-count-tokens',
+    install: 'pip install anthropic',
+    example: `import anthropic
+
+client = anthropic.Anthropic()
+result = client.messages.count_tokens(
+    model='claude-3-7-sonnet-20250224',
+    messages=[{'role': 'user', 'content': long_prompt}],
+)
+print(result.input_tokens)`,
+  },
+];
+
+const faq = [
+  {
+    q: 'Why reserve output tokens up front?',
+    a: 'The model\'s output competes with your input for the same context budget. If you cram input right up to the limit, the response gets truncated mid-sentence. Reserving 2–8k for output is standard.',
+  },
+  {
+    q: 'Why are non-OpenAI models marked "approximate"?',
+    a: 'Anthropic and Google don\'t ship a JS tokenizer that exactly matches their server-side BPE. We use OpenAI\'s as a stand-in (≈10% off in practice). For production sizing, call the provider\'s own <code>count_tokens</code> endpoint.',
+  },
+  {
+    q: 'Does the system prompt count?',
+    a: 'Yes. System prompt + conversation history + retrieved context + the user\'s current message all share the input budget. Forget the system prompt at your peril — it\'s often hundreds of tokens.',
+  },
+  {
+    q: 'Why does Gemini 2 Pro have a 2M context but the API caps shorter?',
+    a: 'Some context-window claims are nominal — long-context models often have throughput, latency, or pricing surcharges past a certain length. Read the provider\'s docs for "actual usable" limits.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Pick a model, paste your input, set how many tokens to reserve for the response. See instantly whether you fit and how much headroom you have."
+  />
+
+  <section class="container-wide pb-6">
+    <ContextWindowTool client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How it works">
+      <p>
+        Every chat completion has a fixed budget: <em>context window</em>. That budget is split between everything you send (system prompt + history + tools + RAG passages + the current user message) and everything the model sends back. If input + reserved output exceeds the limit, the API rejects the call or silently truncates.
+      </p>
+      <p class="mt-3">
+        For OpenAI models, this tool counts your input exactly via <code>js-tiktoken</code>. For Anthropic and Google, we approximate using OpenAI's tokenizer because their tokenizers aren't publicly distributed in JS — close enough for sanity checks, not for billing-precise estimates.
+      </p>
+      <p class="mt-3">
+        The bar shows three regions: input (cyan, what you've used), reserved output (paper grey, what you've held back), and free space. If the bar overflows, you see how many tokens to trim.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Letting the model decide output length on a near-full input — outputs get truncated mid-sentence.</li>
+        <li>Forgetting to count function-calling schemas. Tool definitions live in the input budget too.</li>
+        <li>Sending PDF / image bytes as base64 in the prompt and not realising each kilobyte ≈ 200 tokens.</li>
+        <li>Treating Gemini's 2M context as free real-estate. Latency and price scale with usage.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="In your code">
+      <InYourCode refs={libraryRefs} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

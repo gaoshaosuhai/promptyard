@@ -43,6 +43,42 @@ export const TOOLS: Tool[] = [
     lastReviewed: '2026-05-10',
     tags: ['tokens', 'tiktoken', 'openai'],
   },
+  {
+    slug: 'token-multi-compare',
+    name: 'Multi-model Token Compare',
+    oneLiner: 'Side-by-side token counts for the same input across GPT-4o, GPT-4 Turbo, GPT-3.5, Claude, Gemini.',
+    category: 'tokens',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['tokens', 'comparison', 'tiktoken'],
+  },
+  {
+    slug: 'context-window',
+    name: 'Context Window Calculator',
+    oneLiner: 'Pick a model, paste your prompt, see how much context you have left after reserving output tokens.',
+    category: 'tokens',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['tokens', 'context', 'planning'],
+  },
+  {
+    slug: 'rag-chunk-estimator',
+    name: 'RAG Chunk Estimator',
+    oneLiner: 'Estimate chunk count and embedding token spend from chunk size + overlap + corpus size.',
+    category: 'tokens',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['rag', 'embedding', 'chunking'],
+  },
+  {
+    slug: 'embedding-dim-table',
+    name: 'Embedding Dimension Reference',
+    oneLiner: 'Reference table of embedding model output dimensions, max input tokens, and pricing.',
+    category: 'tokens',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['embedding', 'reference'],
+  },
 ];
 
 export function toolsByCategory(categorySlug: string): Tool[] {
