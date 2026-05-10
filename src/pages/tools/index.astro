@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { TOOLS } from '@/data/tools';
+import { CATEGORIES } from '@/data/categories';
+
+const live = TOOLS.filter((t) => t.status === 'live');
+const groupedByCategory = CATEGORIES.map((c) => ({
+  category: c,
+  tools: live.filter((t) => t.category === c.slug),
+})).filter((g) => g.tools.length > 0);
+---
+
+<BaseLayout title="All tools" description="Every tool on Promptyard, grouped by category.">
+  <section class="container-wide pt-10 pb-6">
+    <h1 class="display text-4xl text-[color:var(--color-ink-900)]">All tools</h1>
+    <p class="mt-3 max-w-prose text-[color:var(--color-fg-muted)] leading-relaxed">
+      {live.length} live tool{live.length === 1 ? '' : 's'}, more shipping as the project grows. Browse by category below or jump straight to one from the nav.
+    </p>
+  </section>
+
+  <section class="container-wide pb-20 space-y-10">
+    {groupedByCategory.map(({ category, tools }) => (
+      <div>
+        <div class="flex items-baseline justify-between mb-3">
+          <h2 class="display text-2xl text-[color:var(--color-ink-900)]">{category.name}</h2>
+          <a href={category.href} class="text-xs uppercase tracking-wide font-mono">All in {category.name} →</a>
+        </div>
+        <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {tools.map((t) => (
+            <a
+              href={`/tools/${t.slug}/`}
+              class="panel block p-4 hover:border-[color:var(--color-accent-cyan-400)] transition-colors"
+            >
+              <div class="display text-lg text-[color:var(--color-ink-900)]">{t.name}</div>
+              <p class="mt-1 text-sm text-[color:var(--color-fg-muted)] leading-relaxed">{t.oneLiner}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    ))}
+
+    {groupedByCategory.length === 0 && (
+      <div class="panel p-8 text-center">
+        <p class="display text-xl text-[color:var(--color-ink-900)]">Tools coming soon</p>
+        <p class="mt-2 text-sm text-[color:var(--color-fg-muted)]">First batch ships in Phase 03.</p>
+      </div>
+    )}
+  </section>
+</BaseLayout>

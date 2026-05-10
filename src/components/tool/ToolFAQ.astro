@@ -1,0 +1,21 @@
+---
+export interface FAQItem {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  items: FAQItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<dl class="space-y-3">
+  {items.map((item) => (
+    <div class="panel p-4">
+      <dt class="font-medium text-[color:var(--color-ink-900)]">{item.q}</dt>
+      <dd class="mt-2 text-[color:var(--color-fg-muted)] leading-relaxed" set:html={item.a}></dd>
+    </div>
+  ))}
+</dl>

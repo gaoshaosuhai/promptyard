@@ -4,6 +4,14 @@
 
 export const LAST_REVIEWED = '2026-05-10';
 
+export interface LibraryRef {
+  name: string;        // package name (e.g., "js-tiktoken")
+  language: 'js' | 'python' | 'go' | 'rust';
+  url: string;         // npm / pypi / pkg.go.dev / crates.io page
+  install: string;     // install command (e.g., "npm i js-tiktoken")
+  example: string;     // small code snippet showing equivalent usage
+}
+
 export interface Tool {
   slug: string;             // URL slug, used in /tools/<slug>/
   name: string;             // display name
@@ -11,7 +19,9 @@ export interface Tool {
   category: string;         // matches Category.slug
   status: 'live' | 'planned';
   lastReviewed: string;     // ISO date — the page's content review timestamp
-  // Phase 2+ adds richer fields (tags, related, libraryRefs, etc.)
+  tags?: string[];          // free-form tags surfaced on category pages
+  related?: string[];       // explicit related-tool slugs (overrides category-based recs)
+  libraryRefs?: LibraryRef[]; // populates the "In your code" section
 }
 
 export const TOOLS: Tool[] = [];

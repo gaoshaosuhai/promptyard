@@ -1,0 +1,30 @@
+---
+import type { LibraryRef } from '@/data/tools';
+
+interface Props {
+  refs: LibraryRef[];
+}
+
+const { refs } = Astro.props;
+---
+
+<div class="space-y-4">
+  {refs.map((r) => (
+    <div class="panel p-4">
+      <div class="flex flex-wrap items-baseline gap-2 mb-3">
+        <span class="display text-lg text-[color:var(--color-ink-900)]">{r.name}</span>
+        <span class="text-xs uppercase tracking-wide font-mono text-[color:var(--color-fg-dim)]">{r.language}</span>
+        <a
+          href={r.url}
+          target="_blank"
+          rel="noopener"
+          class="ml-auto text-xs"
+        >
+          {r.language === 'python' ? 'pypi' : r.language === 'go' ? 'pkg.go.dev' : r.language === 'rust' ? 'crates.io' : 'npm'} →
+        </a>
+      </div>
+      <pre class="bg-[color:var(--color-bg-soft)] p-3 rounded-sm text-xs overflow-x-auto"><code>{r.install}</code></pre>
+      <pre class="mt-2 bg-[color:var(--color-bg-soft)] p-3 rounded-sm text-xs overflow-x-auto"><code>{r.example}</code></pre>
+    </div>
+  ))}
+</div>

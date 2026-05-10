@@ -1,0 +1,37 @@
+---
+import { TOOLS } from '@/data/tools';
+
+interface Props {
+  currentSlug: string;
+  category?: string;
+  explicit?: string[];
+}
+
+const { currentSlug, category, explicit = [] } = Astro.props;
+
+const explicitMatches = explicit.length > 0
+  ? TOOLS.filter((t) => explicit.includes(t.slug) && t.status === 'live')
+  : [];
+
+const fallbackMatches = explicit.length === 0 && category
+  ? TOOLS.filter((t) => t.category === category && t.slug !== currentSlug && t.status === 'live').slice(0, 5)
+  : [];
+
+const related = explicitMatches.length > 0 ? explicitMatches : fallbackMatches;
+---
+
+{related.length > 0 && (
+  <ul class="grid gap-3 md:grid-cols-2">
+    {related.map((t) => (
+      <li>
+        <a
+          href={`/tools/${t.slug}/`}
+          class="panel block p-4 hover:border-[color:var(--color-accent-cyan-400)] transition-colors"
+        >
+          <div class="display text-lg text-[color:var(--color-ink-900)]">{t.name}</div>
+          <p class="mt-1 text-sm text-[color:var(--color-fg-muted)] leading-relaxed">{t.oneLiner}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

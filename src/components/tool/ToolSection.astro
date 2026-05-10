@@ -1,0 +1,15 @@
+---
+interface Props {
+  heading: string;
+  id?: string;
+}
+
+const { heading, id } = Astro.props;
+---
+
+<section class="mt-12" id={id}>
+  <h2 class="display text-2xl md:text-3xl text-[color:var(--color-ink-900)]">{heading}</h2>
+  <div class="mt-4 leading-relaxed text-[color:var(--color-fg)]">
+    <slot />
+  </div>
+</section>
