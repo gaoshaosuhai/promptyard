@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import McpToolValidator from '@/components/islands/McpToolValidator';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('mcp-tool-validator')!;
+
+const faq = [
+  {
+    q: 'Is this exhaustive?',
+    a: 'No — it covers structural and common-mistake checks. The MCP spec evolves; for the canonical schema check, see <a href="https://github.com/modelcontextprotocol/specification" target="_blank" rel="noopener">the official spec repo</a>.',
+  },
+  {
+    q: 'Why warn about missing property descriptions?',
+    a: 'The LLM picks tools based on the description, and fills arguments based on per-property descriptions. Empty descriptions force the model to guess from property names alone — usually fine for "city", risky for "format" or "mode".',
+  },
+  {
+    q: 'Why is <code>additionalProperties: false</code> recommended?',
+    a: 'Without it, the model can synthesize argument keys you didn\'t specify. Strict mode (closed schemas) makes the model stick to your contract. Some MCP clients require it; even when not strictly required, it\'s safer.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Paste an MCP tool definition. Get errors, warnings, and info-level checks: required fields, name format, schema shape, missing descriptions, unrecognised top-level keys."
+  />
+
+  <section class="container-wide pb-6">
+    <McpToolValidator client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="What MCP requires">
+      <p>
+        An MCP tool definition has three required fields: <code>name</code> (identifier the model uses to call the tool), <code>description</code> (what it does, used for tool selection), and <code>inputSchema</code> (JSON Schema for the arguments). Optionally, <code>annotations</code> can carry hints (e.g., readOnly, destructive) for client UIs.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Using <code>parameters</code> instead of <code>inputSchema</code> (that\'s OpenAI\'s shape, not MCP).</li>
+        <li>Naming a tool with whitespace or special characters.</li>
+        <li>Listing required properties that aren\'t in <code>properties</code>.</li>
+        <li>Skipping per-property <code>description</code> — the model picks tools and fills args based on these.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

@@ -10,11 +10,12 @@ Detailed task-by-task plans live in `plans/`. Phases are written one at a time; 
 | 02 | Per-tool page template + 2 reference tools | (executed inline; tag `phase-02-done`) | done |
 | 03 | `/tokens/` category — 4 tools (token-visualizer consolidated into token-counter) | (executed inline; tag `phase-03-done`) | done |
 | 04 | `/cost/` category — 5 tools | (executed inline; tag `phase-04-done`) | done |
-| 05 | `/format/` category — 3 tools | `plans/05-format-tools.md` | sketch |
-| 06 | `/schema/` category — 5 tools | `plans/06-schema-tools.md` | sketch |
-| 07 | `/prompt/` category — 4 tools | `plans/07-prompt-tools.md` | sketch |
-| 08 | `/mcp/` category — 2 tools | `plans/08-mcp-tools.md` | sketch |
-| 09 | General utilities — 10 tools | `plans/09-utility-tools.md` | sketch |
+| 05 | `/format/` category — 3 tools | (executed inline; tag `phase-05-done`) | done |
+| 06 | `/schema/` category — 3 tools (pydantic + ts deferred to 06b) | (executed inline; tag `phase-06-done`) | done |
+| 06b | `/schema/` — pydantic + TS interface converters | `plans/06b-schema-codegen.md` | sketch |
+| 07 | `/prompt/` category — 4 tools | (executed inline; tag `phase-07-done`) | done |
+| 08 | `/mcp/` category — 2 tools | (executed inline; tag `phase-08-done`) | done |
+| 09 | General utilities — 8 tools (regex, base64 already done; remaining 8) | `plans/09-utility-tools.md` | sketch |
 | 10 | Compare pages — 8 model/format comparisons | `plans/10-compare-pages.md` | sketch |
 | 11 | Guides — 10 use-case longform pages | `plans/11-guides.md` | sketch |
 | 12 | Launch ops — domain, prod CF Pages, Search Console | `plans/12-launch-ops.md` | sketch |

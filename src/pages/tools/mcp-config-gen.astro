@@ -1,0 +1,71 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import McpConfigGen from '@/components/islands/McpConfigGen';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('mcp-config-gen')!;
+
+const faq = [
+  {
+    q: "Where exactly does Claude Desktop's config live?",
+    a: 'macOS: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. Windows: <code>%APPDATA%\\Claude\\claude_desktop_config.json</code>. Linux: <code>~/.config/Claude/claude_desktop_config.json</code>.',
+  },
+  {
+    q: 'Difference between global and project-local config?',
+    a: 'Global config (<code>claude_desktop_config.json</code>) applies to every conversation. Project-local <code>.mcp.json</code> only applies when Claude Code is opened in that project. Use project-local for repo-specific servers (e.g., a Postgres MCP pointing at the project DB).',
+  },
+  {
+    q: 'How do I find a server\'s exact command?',
+    a: 'Most published MCP servers ship as npm or uv packages. Their READMEs show the exact <code>command</code> + <code>args</code> shape. Search "MCP server" + your tool of interest, or browse <a href="https://github.com/modelcontextprotocol/servers" target="_blank" rel="noopener">the official servers repo</a>.',
+  },
+  {
+    q: 'Why aren\'t my env vars showing up?',
+    a: 'Empty key strings are skipped silently. Make sure each row has both KEY and value. Some servers also need flags via args, not env (check the server\'s docs).',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Build the JSON block for a Model Context Protocol server entry. Pick global Claude Desktop config or project-local .mcp.json. Outputs ready to paste."
+  />
+
+  <section class="container-wide pb-6">
+    <McpConfigGen client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="What MCP is, briefly">
+      <p>
+        Model Context Protocol is Anthropic's open standard for letting LLM clients (Claude Desktop, Claude Code, Cursor, etc.) connect to external tools and data sources. An MCP server is a separate process that the client launches; it exposes tools over a JSON-RPC channel. The config block tells the client what to launch.
+      </p>
+      <p class="mt-3">
+        Servers are typically tiny CLIs invoked via <code>npx</code> (Node-based) or <code>uvx</code> (Python). The args spell out connection details (paths, URLs); env vars carry secrets (API keys, tokens). Don\'t check secrets into version control — keep them in env.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Restarting fails to pick up new server. Quit Claude Desktop fully (right-click → Quit, not just close window).</li>
+        <li>Using relative paths in args. Use absolute paths or env-var references.</li>
+        <li>Forgetting trailing punctuation in JSON when editing manually. Let this tool produce it.</li>
+        <li>Putting secrets in args (visible in process list) instead of env.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>
