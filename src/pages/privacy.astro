@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_NAME, CONTACT_EMAIL, SNAPSHOT_DATE } from '@/consts';
+---
+
+<BaseLayout title="Privacy" description={`How ${SITE_NAME} handles your data. (Spoiler: it doesn't.)`}>
+  <article class="container-wide py-12 max-w-prose">
+    <h1 class="display text-4xl text-[color:var(--color-ink-900)]">Privacy Policy</h1>
+    <p class="mt-2 text-sm text-[color:var(--color-fg-muted)]">Last updated: <time datetime={SNAPSHOT_DATE}>{SNAPSHOT_DATE}</time></p>
+
+    <h2 class="display text-2xl mt-10">Data we collect</h2>
+    <p class="mt-3 leading-relaxed">
+      None. {SITE_NAME} is a fully static site. Nothing you type into any tool is sent to our server, because we don't have a server. All computation happens locally in your browser.
+    </p>
+
+    <h2 class="display text-2xl mt-10">Cookies</h2>
+    <p class="mt-3 leading-relaxed">
+      We don't set tracking cookies. If a tool stores user preferences (e.g., your selected default model), it uses your browser's <code>localStorage</code> — which is private to your browser and never sent to us.
+    </p>
+
+    <h2 class="display text-2xl mt-10">Third-party content</h2>
+    <p class="mt-3 leading-relaxed">
+      The site loads webfonts from Google Fonts. Google logs the IP addresses of font requests; see Google's privacy policy for details. We don't load Google Analytics, AdSense, or other behavior trackers.
+    </p>
+    <p class="mt-3 leading-relaxed">
+      Some pages include affiliate links to LLM providers. Clicking an affiliate link sends you to the provider's site; what they do with that visit is governed by their privacy policy, not ours.
+    </p>
+
+    <h2 class="display text-2xl mt-10">Analytics</h2>
+    <p class="mt-3 leading-relaxed">
+      We use Cloudflare Web Analytics, which is cookieless and IP-anonymized. It tells us aggregate page views; it cannot identify individuals.
+    </p>
+
+    <h2 class="display text-2xl mt-10">Contact</h2>
+    <p class="mt-3 leading-relaxed">
+      Questions: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+    </p>
+  </article>
+</BaseLayout>

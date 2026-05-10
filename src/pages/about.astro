@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_NAME, CONTACT_EMAIL } from '@/consts';
+---
+
+<BaseLayout title="About" description="What Promptyard is, who runs it, and why it exists.">
+  <article class="container-wide py-12 max-w-prose">
+    <h1 class="display text-4xl text-[color:var(--color-ink-900)]">About {SITE_NAME}</h1>
+
+    <h2 class="display text-2xl mt-10">What this is</h2>
+    <p class="mt-3 leading-relaxed">
+      A static dev utility site for engineers building with LLM APIs. Token counters, cost calculators, schema converters, MCP tooling, and the boring-but-useful generic utilities (JSON formatter, regex tester, base64) — all running in your browser. No signup, no telemetry, no backend.
+    </p>
+
+    <h2 class="display text-2xl mt-10">Who runs it</h2>
+    <p class="mt-3 leading-relaxed">
+      Independent developer-built tool. Not affiliated with OpenAI, Anthropic, Google, or any LLM provider. Trademarks belong to their respective owners.
+    </p>
+
+    <h2 class="display text-2xl mt-10">Editorial standards</h2>
+    <ul class="mt-3 space-y-2 leading-relaxed">
+      <li>Pricing data is reviewed monthly. Each data file declares a <code>LAST_REVIEWED</code> date; the footer surfaces the oldest.</li>
+      <li>Token counters use canonical tokenizer libraries (e.g., <code>js-tiktoken</code> for OpenAI, <code>@anthropic-ai/tokenizer</code> for Anthropic). Where a public tokenizer is approximate, that's flagged on the tool page.</li>
+      <li>All tools run client-side. Nothing about your input ever leaves your browser.</li>
+      <li>When a tool page mentions a third-party product, we may include an affiliate link. Affiliate links are always disclosed inline.</li>
+    </ul>
+
+    <h2 class="display text-2xl mt-10">Contact</h2>
+    <p class="mt-3 leading-relaxed">
+      <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+    </p>
+  </article>
+</BaseLayout>

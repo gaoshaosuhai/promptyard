@@ -1,0 +1,19 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Not found" noindex>
+  <section class="container-wide py-24 text-center">
+    <p class="text-xs uppercase tracking-[0.18em] text-[color:var(--color-accent-cyan-500)] font-mono">404</p>
+    <h1 class="display text-4xl md:text-5xl text-[color:var(--color-ink-900)] mt-3">Page not found</h1>
+    <p class="mt-4 text-[color:var(--color-fg-muted)]">
+      The page you're looking for moved or never existed. Try the <a href="/">homepage</a> or jump to a category:
+    </p>
+    <div class="mt-6 flex flex-wrap gap-2 justify-center">
+      <a href="/tokens/" class="panel inline-block px-4 py-2 text-sm">Tokens</a>
+      <a href="/cost/" class="panel inline-block px-4 py-2 text-sm">Cost</a>
+      <a href="/schema/" class="panel inline-block px-4 py-2 text-sm">Schema</a>
+      <a href="/json/" class="panel inline-block px-4 py-2 text-sm">JSON</a>
+    </div>
+  </section>
+</BaseLayout>
