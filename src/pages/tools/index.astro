@@ -2,48 +2,29 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { TOOLS } from '@/data/tools';
 import { CATEGORIES } from '@/data/categories';
+import ToolGrid from '@/components/islands/ToolGrid';
 
-const live = TOOLS.filter((t) => t.status === 'live');
-const groupedByCategory = CATEGORIES.map((c) => ({
-  category: c,
-  tools: live.filter((t) => t.category === c.slug),
-})).filter((g) => g.tools.length > 0);
+const live = TOOLS.filter((t) => t.status === 'live').map((t) => ({
+  slug: t.slug,
+  name: t.name,
+  oneLiner: t.oneLiner,
+  category: t.category,
+  tags: t.tags,
+}));
+
+const cats = CATEGORIES.map((c) => ({ slug: c.slug, name: c.name }));
 ---
 
-<BaseLayout title="All tools" description="Every tool on Promptyard, grouped by category.">
-  <section class="container-wide pt-10 pb-6">
-    <h1 class="display text-4xl text-[color:var(--color-ink-900)]">All tools</h1>
-    <p class="mt-3 max-w-prose text-[color:var(--color-fg-muted)] leading-relaxed">
-      {live.length} live tool{live.length === 1 ? '' : 's'}, more shipping as the project grows. Browse by category below or jump straight to one from the nav.
+<BaseLayout title="All tools" description="Every tool on Promptyard — searchable.">
+  <section class="container-wide pt-8 pb-4">
+    <p class="eyebrow">Tools</p>
+    <h1 class="display text-2xl md:text-3xl text-[color:var(--color-ink-900)] mt-1.5">All tools</h1>
+    <p class="mt-2 text-[color:var(--color-fg-muted)] max-w-2xl">
+      {live.length} live. Search by name, tag, or what they do. Pure-static, browser-only.
     </p>
   </section>
 
-  <section class="container-wide pb-20 space-y-10">
-    {groupedByCategory.map(({ category, tools }) => (
-      <div>
-        <div class="flex items-baseline justify-between mb-3">
-          <h2 class="display text-2xl text-[color:var(--color-ink-900)]">{category.name}</h2>
-          <a href={category.href} class="text-xs uppercase tracking-wide font-mono">All in {category.name} →</a>
-        </div>
-        <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {tools.map((t) => (
-            <a
-              href={`/tools/${t.slug}/`}
-              class="panel block p-4 hover:border-[color:var(--color-accent-cyan-400)] transition-colors"
-            >
-              <div class="display text-lg text-[color:var(--color-ink-900)]">{t.name}</div>
-              <p class="mt-1 text-sm text-[color:var(--color-fg-muted)] leading-relaxed">{t.oneLiner}</p>
-            </a>
-          ))}
-        </div>
-      </div>
-    ))}
-
-    {groupedByCategory.length === 0 && (
-      <div class="panel p-8 text-center">
-        <p class="display text-xl text-[color:var(--color-ink-900)]">Tools coming soon</p>
-        <p class="mt-2 text-sm text-[color:var(--color-fg-muted)]">First batch ships in Phase 03.</p>
-      </div>
-    )}
+  <section class="container-wide pb-16">
+    <ToolGrid client:load tools={live} categories={cats} />
   </section>
 </BaseLayout>

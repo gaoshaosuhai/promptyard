@@ -7,17 +7,15 @@
 */
 
 @theme {
-  /* Typography registered as design tokens — generates `font-display`,
-     `font-sans`, `font-mono` Tailwind utilities. */
   --font-display: 'Fraunces', 'Source Serif Pro', Georgia, serif;
   --font-sans:    'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono:    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Paper scale — cream blueprint paper from lightest to deepest. */
+  /* Paper scale — cream blueprint paper. */
   --color-paper-50:  #FAF7F0;
   --color-paper-100: #F5F1E8;
-  --color-paper-200: #E8E2D2;
-  --color-paper-300: #D5CDB6;
+  --color-paper-200: #ECE6D3;
+  --color-paper-300: #DCD4BC;
   --color-paper-400: #A39A82;
 
   /* Ink scale — navy text + headline contrast. */
@@ -26,13 +24,13 @@
   --color-ink-700:   #0F2B5C;
   --color-ink-900:   #061A3D;
 
-  /* Accent — blueprint cyan for links + interactive state. */
+  /* Accent — blueprint cyan. */
   --color-accent-cyan-300: #6FA8CC;
   --color-accent-cyan-400: #3B82B5;
   --color-accent-cyan-500: #2A6E9C;
   --color-accent-cyan-600: #1F5278;
 
-  /* Signal red — errors, validation failures. */
+  /* Signal red. */
   --color-signal-red-400: #E55050;
   --color-signal-red-500: #D62828;
   --color-signal-red-600: #A11212;
@@ -41,9 +39,7 @@
 :root {
   color-scheme: light;
 
-  /* Semantic aliases — components reference these via `var(--color-bg)` etc.
-     Runtime aliases live here (not @theme) so we can swap them at runtime
-     without regenerating utilities. */
+  /* Semantic aliases — components reference these via var(--color-bg) etc. */
   --color-bg:        var(--color-paper-100);
   --color-bg-soft:   var(--color-paper-200);
   --color-fg:        var(--color-ink-700);
@@ -51,7 +47,8 @@
   --color-fg-dim:    var(--color-paper-400);
   --color-accent:    var(--color-accent-cyan-400);
   --color-accent-strong: var(--color-accent-cyan-500);
-  --color-border:    var(--color-paper-300);
+  --color-border:    var(--color-paper-200);
+  --color-border-strong: var(--color-paper-300);
   --color-warn:      var(--color-signal-red-500);
 }
 
@@ -61,11 +58,7 @@
     color: var(--color-fg);
     font-family: var(--font-sans);
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
-    /* Technical drawing micro-grid — 16px spacing, 5% opacity navy lines. */
-    background-image:
-      linear-gradient(to right,  color-mix(in oklab, var(--color-ink-700) 5%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in oklab, var(--color-ink-700) 5%, transparent) 1px, transparent 1px);
-    background-size: 16px 16px;
+    /* Subtle vertical paper hint — no busy grid lines. */
   }
 
   body {
@@ -76,6 +69,12 @@
     font-family: var(--font-display);
     color: var(--color-ink-900);
     font-feature-settings: 'opsz' on;
+    letter-spacing: -0.01em;
+  }
+
+  /* Smaller default tracking for body sans for a tighter, less-magazine feel */
+  p, li {
+    letter-spacing: -0.005em;
   }
 
   code, pre, kbd, samp {
@@ -110,18 +109,69 @@
     .container-wide { padding-inline: 2rem; }
   }
 
-  /* Card surface with blueprint dimension annotation treatment.
-     Use for tool cards, content panels. */
+  /* Card surface — flat by default. Border only on hover / focused use. */
   .panel {
     background: var(--color-paper-50);
     border: 1px solid var(--color-border);
-    border-radius: 0.25rem;
+    border-radius: 0.375rem;
     position: relative;
+    transition: border-color 120ms ease, transform 120ms ease;
+  }
+
+  /* Hoverable card variant — reusable across tool / category cards */
+  .card-link {
+    display: block;
+    background: var(--color-paper-50);
+    border: 1px solid var(--color-border);
+    border-radius: 0.375rem;
+    padding: 1.25rem;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .card-link:hover {
+    border-color: var(--color-accent-cyan-400);
+    background: var(--color-paper-50);
   }
 
   /* Display utility — applies serif display font + tighter tracking */
   .display {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
+  }
+
+  /* Compact pill — used for category chips, tags, breadcrumb context */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-fg-muted);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    transition: border-color 120ms ease, color 120ms ease;
+    cursor: pointer;
+  }
+  .chip:hover {
+    color: var(--color-fg);
+    border-color: var(--color-border-strong);
+  }
+  .chip[data-active="true"] {
+    color: var(--color-paper-50);
+    background: var(--color-ink-700);
+    border-color: var(--color-ink-700);
+  }
+
+  /* Section labels */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-accent-cyan-500);
   }
 }

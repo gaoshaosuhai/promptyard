@@ -19,33 +19,28 @@ const tools = TOOLS.filter((t) => t.category === category.slug && t.status === '
 ---
 
 <BaseLayout title={category.name} description={category.description}>
-  <section class="container-wide pt-10 pb-6">
-    <p class="text-xs uppercase tracking-[0.18em] text-[color:var(--color-accent-cyan-500)] font-mono">
-      {category.group === 'ai' ? 'AI tooling' : 'Utility'} category
-    </p>
-    <h1 class="display text-4xl md:text-5xl text-[color:var(--color-ink-900)] mt-3">{category.name}</h1>
-    <p class="mt-4 max-w-prose text-[color:var(--color-fg-muted)] leading-relaxed">{category.description}</p>
+  <section class="container-wide pt-8 pb-4">
+    <p class="eyebrow">{category.group === 'ai' ? 'AI tooling' : 'Utility'}</p>
+    <h1 class="display text-2xl md:text-3xl text-[color:var(--color-ink-900)] mt-1.5">{category.name}</h1>
+    <p class="mt-2 max-w-2xl text-[color:var(--color-fg-muted)] leading-relaxed">{category.oneLiner}</p>
   </section>
 
-  <section class="container-wide pb-20">
+  <section class="container-wide pb-16">
     {tools.length > 0 ? (
-      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
         {tools.map((t) => (
-          <a
-            href={`/tools/${t.slug}/`}
-            class="panel block p-5 hover:border-[color:var(--color-accent-cyan-400)] transition-colors"
-          >
-            <div class="display text-xl text-[color:var(--color-ink-900)]">{t.name}</div>
-            <p class="mt-2 text-sm text-[color:var(--color-fg-muted)] leading-relaxed">{t.oneLiner}</p>
-          </a>
+          <li>
+            <a href={`/tools/${t.slug}/`} class="card-link h-full">
+              <div class="display text-base text-[color:var(--color-ink-900)] leading-snug">{t.name}</div>
+              <p class="mt-1.5 text-sm text-[color:var(--color-fg-muted)] leading-relaxed">{t.oneLiner}</p>
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
     ) : (
-      <div class="panel p-8 text-center">
-        <p class="display text-xl text-[color:var(--color-ink-900)]">Tools coming soon</p>
-        <p class="mt-2 text-sm text-[color:var(--color-fg-muted)] max-w-md mx-auto">
-          {category.oneLiner}
-        </p>
+      <div class="border border-[color:var(--color-border)] rounded-md p-8 text-center">
+        <p class="display text-lg text-[color:var(--color-ink-900)]">Coming soon</p>
+        <p class="mt-1.5 text-sm text-[color:var(--color-fg-muted)] max-w-md mx-auto">{category.description}</p>
       </div>
     )}
   </section>
