@@ -1,0 +1,137 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import InYourCode from '@/components/tool/InYourCode.astro';
+import TokenCounter from '@/components/islands/TokenCounter';
+import { getTool } from '@/data/tools';
+import type { LibraryRef } from '@/data/tools';
+
+const tool = getTool('token-counter')!;
+
+const libraryRefs: LibraryRef[] = [
+  {
+    name: 'js-tiktoken',
+    language: 'js',
+    url: 'https://www.npmjs.com/package/js-tiktoken',
+    install: 'npm i js-tiktoken',
+    example: `import { encodingForModel } from 'js-tiktoken';
+
+const enc = encodingForModel('gpt-4o');
+const tokens = enc.encode('Hello, world!');
+console.log(tokens.length); // 4`,
+  },
+  {
+    name: 'tiktoken (OpenAI)',
+    language: 'python',
+    url: 'https://pypi.org/project/tiktoken/',
+    install: 'pip install tiktoken',
+    example: `import tiktoken
+
+enc = tiktoken.encoding_for_model('gpt-4o')
+tokens = enc.encode('Hello, world!')
+print(len(tokens))  # 4`,
+  },
+];
+
+const faq = [
+  {
+    q: 'Why does the same string have different token counts across models?',
+    a: 'Different models use different tokenizers. GPT-4o uses <code>o200k_base</code> (≈200k vocab); GPT-4 and GPT-3.5 use <code>cl100k_base</code> (≈100k vocab). Larger vocabularies tend to fit more characters per token, especially for non-English text.',
+  },
+  {
+    q: 'Does this work for Claude or Gemini?',
+    a: 'Not yet — those tokenizers aren\'t publicly distributed in the same form. Anthropic\'s SDK has a <code>count_tokens</code> API, and Gemini exposes one too. A multi-provider counter is on the roadmap; for now, this tool covers OpenAI models exactly.',
+  },
+  {
+    q: 'Is this byte-for-byte accurate?',
+    a: 'Yes for OpenAI. <code>js-tiktoken</code> is a JavaScript port of OpenAI\'s reference tokenizer and produces identical token IDs to the Python <code>tiktoken</code> library. We use it directly here.',
+  },
+  {
+    q: 'How big is the bundle?',
+    a: '<code>js-tiktoken</code> ships the BPE rank tables for the encodings it supports. The full bundle is ~1MB gzipped. We load it on-demand only on this page (Astro island), so the rest of the site stays light.',
+  },
+  {
+    q: 'What does "chars / token" tell me?',
+    a: 'A rough efficiency metric. English averages ~4 chars/token. CJK text can be ~1–1.5 chars/token (denser). Code with lots of symbols can be lower. Use it to sanity-check whether content is "tokenizer-friendly".',
+  },
+  {
+    q: 'Is anything I paste sent to a server?',
+    a: 'No. The BPE encoding runs entirely in your browser. Your text never leaves your machine.',
+  },
+];
+---
+
+<BaseLayout
+  title={tool.name}
+  description={tool.oneLiner}
+>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Pick a model, paste your text, see exact token count and visualisation. Useful for sizing prompts, batching context, or sanity-checking RAG chunk sizes before shipping to production."
+  />
+
+  <section class="container-wide pb-6">
+    <TokenCounter client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How it works">
+      <p>
+        Modern LLMs don't see characters — they see <em>tokens</em>, sub-word units produced by a Byte-Pair Encoding (BPE) tokenizer. Common English words are usually one token; rarer words split into multiple; non-Latin scripts often run a few characters per token.
+      </p>
+      <p class="mt-3">
+        This tool runs OpenAI's reference tokenizer in your browser via <a href="https://www.npmjs.com/package/js-tiktoken" target="_blank" rel="noopener">js-tiktoken</a>, the official-API-compatible JavaScript port. The token IDs you see here match what OpenAI's <code>tiktoken</code> Python library produces — and what the model itself sees during inference.
+      </p>
+      <p class="mt-3">
+        The visualisation alternates background colours per token so you can spot how a tokenizer chunks text. Hover any token to see its numeric ID. <code>·</code> represents a space; <code>↵</code> represents a newline.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="Examples">
+      <ul class="space-y-3 list-none pl-0">
+        <li class="panel p-4">
+          <code class="font-mono text-sm">"Hello, world!"</code>
+          <span class="mx-2 text-[color:var(--color-fg-dim)]">→</span>
+          <span class="font-mono text-sm">4 tokens (gpt-4o)</span>
+        </li>
+        <li class="panel p-4">
+          <code class="font-mono text-sm">"你好，世界"</code>
+          <span class="mx-2 text-[color:var(--color-fg-dim)]">→</span>
+          <span class="font-mono text-sm">4 tokens (gpt-4o) · 11 tokens (gpt-3.5)</span>
+          <span class="block mt-1 text-xs text-[color:var(--color-fg-dim)]">o200k_base is much denser for CJK than cl100k_base.</span>
+        </li>
+        <li class="panel p-4">
+          <code class="font-mono text-sm">"const x = 42;"</code>
+          <span class="mx-2 text-[color:var(--color-fg-dim)]">→</span>
+          <span class="font-mono text-sm">5 tokens</span>
+        </li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Estimating tokens as "chars / 4" — works for English, badly under-counts for CJK and over-counts for code-heavy prompts.</li>
+        <li>Counting input only when the model also bills output tokens at a different rate.</li>
+        <li>Forgetting that chat models also pay for system prompt and message-format overhead (a few tokens per message).</li>
+        <li>Assuming Claude / Gemini use the same tokenizer as GPT — they don't.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="In your code">
+      <InYourCode refs={libraryRefs} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

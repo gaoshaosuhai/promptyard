@@ -24,7 +24,26 @@ export interface Tool {
   libraryRefs?: LibraryRef[]; // populates the "In your code" section
 }
 
-export const TOOLS: Tool[] = [];
+export const TOOLS: Tool[] = [
+  {
+    slug: 'base64',
+    name: 'Base64 Encode / Decode',
+    oneLiner: 'UTF-8 safe encode and decode that round-trips emoji, CJK, and URL-safe variants.',
+    category: 'encoding',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['encoding', 'utf-8', 'rfc-4648'],
+  },
+  {
+    slug: 'token-counter',
+    name: 'Token Counter',
+    oneLiner: 'Count tokens for GPT-4o, GPT-4, GPT-3.5 and more — tokenizer-exact, runs in your browser.',
+    category: 'tokens',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['tokens', 'tiktoken', 'openai'],
+  },
+];
 
 export function toolsByCategory(categorySlug: string): Tool[] {
   return TOOLS.filter((t) => t.category === categorySlug && t.status === 'live');

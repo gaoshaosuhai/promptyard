@@ -1,0 +1,150 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import InYourCode from '@/components/tool/InYourCode.astro';
+import Base64Tool from '@/components/islands/Base64Tool';
+import { getTool } from '@/data/tools';
+import type { LibraryRef } from '@/data/tools';
+
+const tool = getTool('base64')!;
+
+const libraryRefs: LibraryRef[] = [
+  {
+    name: 'Browser native',
+    language: 'js',
+    url: 'https://developer.mozilla.org/en-US/docs/Web/API/Window/btoa',
+    install: '// no install needed — use the platform',
+    example: `// UTF-8 safe encode
+const utf8ToBase64 = (s) =>
+  btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+
+// UTF-8 safe decode
+const base64ToUtf8 = (b) => {
+  const bin = atob(b);
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+};`,
+  },
+  {
+    name: 'base-64 (npm)',
+    language: 'js',
+    url: 'https://www.npmjs.com/package/base-64',
+    install: 'npm i base-64',
+    example: `import { encode, decode } from 'base-64';
+
+const encoded = encode('héllo');  // 'aMOpbGxv'
+const decoded = decode(encoded);   // 'héllo'`,
+  },
+  {
+    name: 'base64 (stdlib)',
+    language: 'python',
+    url: 'https://docs.python.org/3/library/base64.html',
+    install: '# stdlib — no install',
+    example: `import base64
+
+encoded = base64.b64encode('héllo'.encode('utf-8')).decode('ascii')
+# 'aMOpbGxv'
+
+decoded = base64.b64decode(encoded).decode('utf-8')
+# 'héllo'`,
+  },
+];
+
+const faq = [
+  {
+    q: 'Is anything I paste sent to a server?',
+    a: 'No. The encode and decode both run in your browser via <code>TextEncoder</code>, <code>btoa</code>, and <code>atob</code>. Nothing leaves your machine.',
+  },
+  {
+    q: 'Why does my emoji-laden text decode wrong on other base64 sites?',
+    a: 'Most one-liner <code>btoa</code> implementations break on multi-byte UTF-8. This tool encodes the string as UTF-8 bytes <em>first</em>, then base64 the bytes — which round-trips emoji and CJK correctly.',
+  },
+  {
+    q: 'Does this support URL-safe base64?',
+    a: 'Decode is permissive: <code>-</code> and <code>_</code> are remapped to <code>+</code> and <code>/</code>, and missing padding is added. Encode emits standard base64 with padding.',
+  },
+  {
+    q: "What's the maximum input size?",
+    a: "There's no fixed cap — the limit is your browser's memory. A few megabytes is fine. For multi-gigabyte payloads, use a streaming library locally instead.",
+  },
+  {
+    q: 'Why does base64 inflate the size by ~33%?',
+    a: 'Base64 represents 3 bytes of input as 4 ASCII characters of output, plus padding. So 100 bytes in becomes ~136 bytes out. That\'s the cost of "ASCII-safe transport".',
+  },
+];
+---
+
+<BaseLayout
+  title={tool.name}
+  description={tool.oneLiner}
+>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="UTF-8 safe encode and decode that round-trips emoji, CJK, and any other multi-byte text. Permissive on input — accepts standard or URL-safe base64, with or without padding."
+  />
+
+  <section class="container-wide pb-6">
+    <Base64Tool client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How it works">
+      <p>
+        Base64 is a binary-to-text encoding that maps every 3 input bytes to 4 ASCII characters drawn from <code>A–Z a–z 0–9 + /</code>. It's used anywhere binary data needs to ride through a text-only channel — JSON payloads, URLs, email attachments, data URIs, JWT segments.
+      </p>
+      <p class="mt-3">
+        The tricky part is text encoding. Browsers' built-in <code>btoa()</code> only handles characters in the Latin-1 range (0–255), so if you naively call <code>btoa("héllo")</code> you'll get a <code>InvalidCharacterError</code>. The fix is to first encode the string as UTF-8 bytes (using <code>TextEncoder</code>), then base64 those bytes. Decode reverses the trip: base64 → bytes → UTF-8 string.
+      </p>
+      <p class="mt-3">
+        URL-safe base64 (RFC 4648 §5) substitutes <code>+</code> with <code>-</code> and <code>/</code> with <code>_</code> so the output can sit unescaped in a URL or filename. JWTs use it. This tool's decode side accepts both flavours and re-pads automatically.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="Examples">
+      <ul class="space-y-3 list-none pl-0">
+        <li class="panel p-4">
+          <code class="font-mono text-sm">"Hello, world!"</code>
+          <span class="mx-2 text-[color:var(--color-fg-dim)]">→</span>
+          <code class="font-mono text-sm">SGVsbG8sIHdvcmxkIQ==</code>
+        </li>
+        <li class="panel p-4">
+          <code class="font-mono text-sm">"héllo"</code>
+          <span class="mx-2 text-[color:var(--color-fg-dim)]">→</span>
+          <code class="font-mono text-sm">aMOpbGxv</code>
+          <span class="ml-2 text-xs text-[color:var(--color-fg-dim)]">(UTF-8 safe — naive btoa fails)</span>
+        </li>
+        <li class="panel p-4">
+          <code class="font-mono text-sm">"🚀 ship it"</code>
+          <span class="mx-2 text-[color:var(--color-fg-dim)]">→</span>
+          <code class="font-mono text-sm">8J+agCBzaGlwIGl0</code>
+        </li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Calling <code>btoa()</code> on non-Latin-1 strings throws <code>InvalidCharacterError</code> — UTF-8 encode first.</li>
+        <li>Forgetting padding (<code>=</code> at the end) when decoding URL-safe variants. This tool re-pads automatically.</li>
+        <li>Treating base64 as encryption. It isn't — it's just an encoding. Anyone can decode it.</li>
+        <li>Confusing base64 with <code>encodeURIComponent</code>. They serve different purposes (binary-safe vs URL-safe text).</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="In your code">
+      <InYourCode refs={libraryRefs} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>
