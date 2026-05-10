@@ -214,6 +214,24 @@ export const TOOLS: Tool[] = [
     lastReviewed: '2026-05-10',
     tags: ['prompt', 'few-shot'],
   },
+  {
+    slug: 'mcp-config-gen',
+    name: 'MCP Server Config Generator',
+    oneLiner: 'Build the JSON entry for Claude Desktop or project-local .mcp.json — server name, command, args, env.',
+    category: 'mcp',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['mcp', 'config', 'claude'],
+  },
+  {
+    slug: 'mcp-tool-validator',
+    name: 'MCP Tool Definition Validator',
+    oneLiner: 'Validate an MCP tool definition against required fields, name format, schema shape, and conventions.',
+    category: 'mcp',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['mcp', 'validation'],
+  },
 ];
 
 export function toolsByCategory(categorySlug: string): Tool[] {
