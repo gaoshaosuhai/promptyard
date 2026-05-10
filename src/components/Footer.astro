@@ -1,0 +1,76 @@
+---
+import { SITE_NAME, SNAPSHOT_DATE, CONTACT_EMAIL } from '@/consts';
+import { CATEGORIES } from '@/data/categories';
+
+// LAST_REVIEWED aggregation. Each data file exports its own constant.
+// As phases 03+ add data files, import them here and feed into
+// `freshnessSignal()` so the footer always shows the OLDEST review date.
+import { LAST_REVIEWED as CATEGORIES_LAST } from '@/data/categories';
+import { LAST_REVIEWED as TOOLS_LAST } from '@/data/tools';
+import { LAST_REVIEWED as MODELS_LAST } from '@/data/models';
+import { LAST_REVIEWED as PROVIDERS_LAST } from '@/data/providers';
+import { LAST_REVIEWED as COMPARE_LAST } from '@/data/compare-pairs';
+
+function freshnessSignal(): string {
+  const dates = [CATEGORIES_LAST, TOOLS_LAST, MODELS_LAST, PROVIDERS_LAST, COMPARE_LAST].filter(Boolean);
+  if (dates.length === 0) return SNAPSHOT_DATE;
+  return dates.sort()[0]; // oldest = the freshness signal
+}
+
+const reviewedDate = freshnessSignal();
+const year = new Date().getFullYear();
+
+const aiCategories = CATEGORIES.filter((c) => c.group === 'ai');
+const utilityCategories = CATEGORIES.filter((c) => c.group === 'utility');
+---
+
+<footer class="mt-24 border-t border-[color:var(--color-border)]">
+  <div class="container-wide py-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4 text-sm text-[color:var(--color-fg-muted)]">
+    <div>
+      <div class="display text-[color:var(--color-ink-900)] text-lg">{SITE_NAME}</div>
+      <p class="mt-2 leading-relaxed">
+        AI-era dev utilities. Static, fast, no signup. Independent — not affiliated with OpenAI, Anthropic, Google, or any LLM provider.
+      </p>
+      <p class="mt-2 text-xs">
+        Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      </p>
+    </div>
+
+    <div>
+      <div class="text-[color:var(--color-fg)] font-medium mb-2">AI tooling</div>
+      <ul class="space-y-1.5">
+        {aiCategories.map((c) => (
+          <li><a href={c.href}>{c.name}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <div class="text-[color:var(--color-fg)] font-medium mb-2">Utilities</div>
+      <ul class="space-y-1.5">
+        {utilityCategories.map((c) => (
+          <li><a href={c.href}>{c.name}</a></li>
+        ))}
+      </ul>
+    </div>
+
+    <div>
+      <div class="text-[color:var(--color-fg)] font-medium mb-2">Site</div>
+      <ul class="space-y-1.5">
+        <li><a href="/about/">About</a></li>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+      <div class="mt-3 text-xs">
+        Data reviewed: <time datetime={reviewedDate} class="text-[color:var(--color-fg)]">{reviewedDate}</time>
+      </div>
+    </div>
+  </div>
+
+  <div class="border-t border-[color:var(--color-border)] py-4">
+    <div class="container-wide flex flex-wrap gap-3 items-center justify-between text-xs text-[color:var(--color-fg-dim)]">
+      <span>© {year} {SITE_NAME}</span>
+    </div>
+  </div>
+</footer>
