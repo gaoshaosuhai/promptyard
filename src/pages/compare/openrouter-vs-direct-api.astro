@@ -1,0 +1,96 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CompareHero from '@/components/compare/CompareHero.astro';
+import SpecTable from '@/components/compare/SpecTable.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+
+const rows = [
+  { label: 'Setup', left: 'one API key, OpenAI-compatible endpoint', right: 'one key per provider' },
+  { label: 'Surcharge', left: '~5% on top of provider list price', right: 'list price', better: 'right' as const },
+  { label: 'Failover', left: 'auto-fallback across providers', right: 'manual', better: 'left' as const },
+  { label: 'Provider coverage', left: '300+ models including indie / open-source', right: 'one provider', better: 'left' as const },
+  { label: 'Auth', left: 'single bearer token', right: 'separate tokens, separate billing' },
+  { label: 'Latency overhead', left: '+10–30ms typically', right: 'baseline', better: 'right' as const },
+  { label: 'Privacy', left: 'requests pass through OpenRouter', right: 'direct to provider', better: 'right' as const },
+  { label: 'Prompt caching', left: 'limited (provider-dependent)', right: 'native (full discount)', better: 'right' as const },
+];
+
+const faq = [
+  {
+    q: 'How big is the 5% surcharge?',
+    a: 'Real numbers: GPT-4o input $2.50/M direct → ~$2.625/M via OpenRouter. At 100M input tokens/month that\'s $12.50 extra — often less than the engineering time saved on multi-provider auth + failover.',
+  },
+  {
+    q: 'Is the OpenAI-compatible endpoint truly compatible?',
+    a: 'For standard chat completions, yes. Some provider-specific features (Anthropic prompt caching, OpenAI strict mode, Gemini system_instruction, Claude\'s extended thinking) need provider-specific routing inside OpenRouter — not all map cleanly.',
+  },
+  {
+    q: 'When is direct definitely better?',
+    a: 'Sub-10ms latency targets, paranoid privacy / compliance, heavy prompt caching workloads, or you only ever use one provider. Otherwise OpenRouter saves more time than its surcharge costs.',
+  },
+  {
+    q: 'Failover: how does it work?',
+    a: 'You configure a fallback list per request (e.g., "claude-3-7-sonnet, gpt-4o, gpt-4o-mini"). If the primary returns 5xx or rate-limits, OpenRouter retries on the next provider. Useful for high-availability apps.',
+  },
+];
+---
+
+<BaseLayout
+  title="OpenRouter vs Direct Provider APIs"
+  description="When the aggregator is worth it, when it isn't, and what it costs you."
+>
+  <CompareHero
+    title="OpenRouter vs Direct Provider APIs"
+    oneLiner="OpenRouter is a unified API layer in front of 300+ models. It saves a lot of plumbing for a small surcharge. The trade-offs depend on your workload."
+    leftLabel="OpenRouter"
+    rightLabel="Direct API"
+  />
+
+  <section class="container-wide pb-6">
+    <SpecTable leftLabel="OpenRouter" rightLabel="Direct API" rows={rows} />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="What OpenRouter actually is">
+      <p>
+        OpenRouter is a paid HTTP gateway that exposes an OpenAI-compatible Chat Completions endpoint and routes each request to whichever underlying provider you specify (OpenAI, Anthropic, Google, Mistral, DeepSeek, plus dozens of indie / open-source models). One API key, one billing entity, one set of error codes.
+      </p>
+      <p class="mt-3">
+        The pitch: instead of integrating five providers separately and writing your own failover, write to one OpenAI-compatible client and pick models by string id (<code>"anthropic/claude-3-7-sonnet"</code>, <code>"openai/gpt-4o"</code>, etc.). The cost: a small surcharge on each request.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="When OpenRouter is worth it">
+      <ul class="space-y-2 list-disc pl-5">
+        <li><strong>You\'re comparing models or A/B-testing.</strong> Switching between five providers is one config change, not five integrations.</li>
+        <li><strong>You ship to non-USD geographies.</strong> OpenRouter handles fiat → API credit conversion in one place.</li>
+        <li><strong>You want failover.</strong> Built-in fallback across providers means a 5xx on OpenAI doesn\'t take down your feature.</li>
+        <li><strong>You experiment with indie / open-source models.</strong> Mistral, DeepSeek, Mixtral, Llama variants, and dozens of fine-tuned community models are all accessible.</li>
+        <li><strong>You\'re a small team.</strong> The engineering hours saved on multi-provider integration usually exceed the surcharge.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="When direct is better">
+      <ul class="space-y-2 list-disc pl-5">
+        <li><strong>Prompt caching matters.</strong> Anthropic\'s 90% cached-read discount happens at the provider; OpenRouter doesn\'t fully forward all caching semantics. If your system prompt is large and stable, going direct is meaningfully cheaper.</li>
+        <li><strong>Latency budget is tight.</strong> +10–30ms per request matters in user-interactive flows. Going direct removes the proxy hop.</li>
+        <li><strong>Compliance / privacy concerns.</strong> Some industries (healthcare, finance) want one fewer party in the request path.</li>
+        <li><strong>You only use one provider.</strong> The surcharge buys you nothing if you\'re fine with one vendor.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Bottom line">
+      <p>
+        OpenRouter is the right default for new LLM-dependent apps unless you have a specific reason to go direct. The surcharge is small; the engineering savings are large. Switch to direct for individual high-volume call paths once they stabilize on a single provider with caching opportunities.
+      </p>
+      <p class="mt-3">
+        Estimate the cost difference for your workload with the <a href="/tools/llm-cost-monthly/">monthly cost calculator</a> — multiply input + output cost by 1.05 to model the OpenRouter surcharge.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+  </article>
+</BaseLayout>

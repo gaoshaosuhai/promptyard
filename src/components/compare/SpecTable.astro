@@ -1,0 +1,50 @@
+---
+interface Row {
+  label: string;
+  left: string;
+  right: string;
+  better?: 'left' | 'right' | 'tie' | null;
+}
+
+interface Props {
+  leftLabel: string;
+  rightLabel: string;
+  rows: Row[];
+}
+
+const { leftLabel, rightLabel, rows } = Astro.props;
+---
+
+<div class="overflow-x-auto">
+  <table class="w-full text-sm font-mono border-separate" style="border-spacing:0">
+    <thead>
+      <tr class="text-left text-[color:var(--color-fg-muted)]">
+        <th class="px-3 py-2 border-b border-[color:var(--color-border)]"></th>
+        <th class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-ink-900)]">{leftLabel}</th>
+        <th class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-ink-900)]">{rightLabel}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr class="hover:bg-[color:var(--color-bg-soft)]">
+          <td class="px-3 py-2 border-b border-[color:var(--color-border)] text-[color:var(--color-fg-muted)]">{r.label}</td>
+          <td
+            class="px-3 py-2 border-b border-[color:var(--color-border)]"
+            style={{ color: r.better === 'left' ? 'var(--color-accent-cyan-500)' : 'var(--color-fg)' }}
+          >
+            {r.left}
+          </td>
+          <td
+            class="px-3 py-2 border-b border-[color:var(--color-border)]"
+            style={{ color: r.better === 'right' ? 'var(--color-accent-cyan-500)' : 'var(--color-fg)' }}
+          >
+            {r.right}
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="mt-2 text-xs text-[color:var(--color-fg-dim)] font-mono">
+    Highlighted cell = better on that dimension. Better isn\'t universal — what matters depends on your workload.
+  </p>
+</div>

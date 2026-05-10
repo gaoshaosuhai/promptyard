@@ -1,0 +1,95 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CompareHero from '@/components/compare/CompareHero.astro';
+import SpecTable from '@/components/compare/SpecTable.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+
+const rows = [
+  { label: 'Languages', left: 'TypeScript', right: 'TypeScript + Python (independent codebases)' },
+  { label: 'Surface area', left: 'small, focused', right: 'huge, kitchen-sink' },
+  { label: 'Streaming UX hooks', left: 'first-class (useChat, useCompletion)', right: 'lower-level' },
+  { label: 'RAG primitives', left: 'minimal — bring your own', right: 'extensive (loaders, splitters, retrievers)' },
+  { label: 'Agents / chains', left: 'simple tool-calling loops', right: 'LangGraph, full DAG framework' },
+  { label: 'Provider abstraction', left: 'unified ai/v4 interface', right: 'unified, with more provider quirks exposed' },
+  { label: 'Tracing / eval', left: 'OpenTelemetry hooks', right: 'LangSmith (paid)' },
+  { label: 'Bundle size impact (TS)', left: '~50–100kb', right: '~300kb+ depending on imports' },
+];
+
+const faq = [
+  {
+    q: 'I\'m building a Next.js chat UI — which?',
+    a: 'Vercel AI SDK. <code>useChat</code> hides 80% of the streaming boilerplate. LangChain JS works but feels heavy for UI-driven apps.',
+  },
+  {
+    q: 'I\'m building a multi-step agent that loads + indexes documents — which?',
+    a: 'LangChain (likely Python) — the loaders, splitters, vector stores, and LangGraph state machine are real time savings. The Vercel AI SDK is too thin for this.',
+  },
+  {
+    q: 'Can I use both?',
+    a: 'Yes — and many production apps do. Vercel AI SDK for the user-facing chat layer + LangChain on the backend for retrieval and agent orchestration. They don\'t conflict.',
+  },
+  {
+    q: 'What about LlamaIndex?',
+    a: 'LlamaIndex is more focused on RAG / document indexing than LangChain. If your job is purely "search across N docs and answer", consider LlamaIndex over LangChain. For general agent work, LangChain has broader primitives.',
+  },
+];
+---
+
+<BaseLayout
+  title="Vercel AI SDK vs LangChain"
+  description="Two TypeScript libraries for building LLM apps. They optimise for different things."
+>
+  <CompareHero
+    title="Vercel AI SDK vs LangChain"
+    oneLiner="Both wrap LLM APIs and ship reusable primitives. Vercel AI SDK is small and UI-focused; LangChain is large and orchestration-focused. Pick by what you're building."
+    leftLabel="Vercel AI SDK"
+    rightLabel="LangChain"
+  />
+
+  <section class="container-wide pb-6">
+    <SpecTable leftLabel="Vercel AI SDK" rightLabel="LangChain" rows={rows} />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="What each is optimised for">
+      <p>
+        <strong>Vercel AI SDK</strong> is a thin TypeScript layer focused on streaming chat UIs, tool calling, and provider switching. The killer feature is the React hooks (<code>useChat</code>, <code>useCompletion</code>) — they hide the SSE plumbing, message history, and re-rendering logic that every chat UI re-implements badly.
+      </p>
+      <p class="mt-3">
+        <strong>LangChain</strong> is a full LLM-application framework: document loaders, text splitters, vector stores, retrievers, agents, chains, callbacks, evaluators, and a separate orchestration framework (LangGraph). The TS and Python codebases are independent ports of the same concepts. It scales further but the bundle and concept surface are much bigger.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="When Vercel AI SDK wins">
+      <ul class="space-y-2 list-disc pl-5">
+        <li><strong>You\'re building a chat or completion UI in React / Next.</strong> The hooks are the right abstraction.</li>
+        <li><strong>Bundle size matters.</strong> The library is small; tree-shaking works.</li>
+        <li><strong>Your server logic is straightforward.</strong> Single-step tool calling, no complex retrieval, no multi-agent orchestration.</li>
+        <li><strong>You like the OpenTelemetry tracing convention.</strong> Standard hooks, no proprietary backend required.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="When LangChain wins">
+      <ul class="space-y-2 list-disc pl-5">
+        <li><strong>RAG-heavy apps.</strong> Document loaders for 50+ formats, recursive splitters, retrievers, multi-query rewriting — already built and battle-tested.</li>
+        <li><strong>Multi-step agents.</strong> LangGraph\'s graph-based state machine is genuinely useful for complex flows.</li>
+        <li><strong>You want LangSmith.</strong> The paid tracing / eval / annotation product is mature.</li>
+        <li><strong>You\'re in Python.</strong> The Python ecosystem dominates the ML side; LangChain Python integrates with it cleanly.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Bottom line">
+      <p>
+        For a TS-stack chat UI, default to Vercel AI SDK. For Python-stack RAG / agent orchestration, default to LangChain (or LlamaIndex if it\'s pure retrieval). For TS-stack agents that need real orchestration, LangChain JS works but ask whether your problem actually needs the framework before adopting.
+      </p>
+      <p class="mt-3">
+        Many teams use both — AI SDK on the frontend, LangChain on the backend. They don\'t fight, and the boundary is the API call between them.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+  </article>
+</BaseLayout>

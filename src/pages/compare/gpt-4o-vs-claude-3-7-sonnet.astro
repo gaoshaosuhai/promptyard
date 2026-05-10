@@ -1,0 +1,89 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CompareHero from '@/components/compare/CompareHero.astro';
+import SpecTable from '@/components/compare/SpecTable.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import { getModel } from '@/data/models';
+
+const left = getModel('gpt-4o')!;
+const right = getModel('claude-3-7-sonnet')!;
+
+const rows = [
+  { label: 'Provider', left: 'OpenAI', right: 'Anthropic' },
+  { label: 'Context window', left: left.contextTokens.toLocaleString() + ' tok', right: right.contextTokens.toLocaleString() + ' tok', better: 'right' as const },
+  { label: 'Max output', left: left.outputTokens.toLocaleString() + ' tok', right: right.outputTokens.toLocaleString() + ' tok', better: 'left' as const },
+  { label: 'Input price', left: '$' + left.inputPricePerMillionUsd + ' / M', right: '$' + right.inputPricePerMillionUsd + ' / M', better: 'left' as const },
+  { label: 'Output price', left: '$' + left.outputPricePerMillionUsd + ' / M', right: '$' + right.outputPricePerMillionUsd + ' / M', better: 'left' as const },
+  { label: 'Vision', left: 'yes', right: 'yes', better: 'tie' as const },
+  { label: 'Audio input', left: 'yes', right: 'no', better: 'left' as const },
+  { label: 'JSON mode', left: 'yes (strict)', right: 'yes (via tool calling)', better: 'tie' as const },
+  { label: 'Tool calling', left: 'mature', right: 'mature', better: 'tie' as const },
+  { label: 'Released', left: left.releasedDate, right: right.releasedDate },
+];
+
+const faq = [
+  {
+    q: 'Which is better at code?',
+    a: 'On most public benchmarks Claude 3.7 Sonnet leads on code generation and refactoring; GPT-4o leads on multimodal reasoning. Run your own eval — benchmark leadership doesn\'t always transfer to your domain.',
+  },
+  {
+    q: 'Why is Claude\'s context window 200k vs GPT-4o\'s 128k?',
+    a: 'Anthropic targets long-document workloads (legal, finance, codebases). GPT-4o\'s 128k covers most use cases. Past ~100k both models show "lost in the middle" effects — measure recall, don\'t assume.',
+  },
+  {
+    q: 'Why is GPT-4o cheaper?',
+    a: 'Unit economics. OpenAI lowered prices through 2024 to defend share. Anthropic prices the Sonnet tier higher and bets on quality + caching discounts. With prompt caching enabled, Claude can be cheaper for repeated-context workloads.',
+  },
+  {
+    q: 'Should I switch all traffic to one?',
+    a: 'No. Most production apps keep both behind a router and switch per request type. Tasks that need vision + audio go to GPT-4o. Tasks that need long context, code, or tool-heavy chains go to Claude.',
+  },
+];
+---
+
+<BaseLayout title="GPT-4o vs Claude 3.7 Sonnet" description="Pricing, context, capabilities, and the workloads each is best at.">
+  <CompareHero
+    title="GPT-4o vs Claude 3.7 Sonnet"
+    oneLiner="Both are flagship general-purpose chat models. They optimise for different things — picking the right one matters for cost, latency, and quality."
+    leftLabel="GPT-4o"
+    rightLabel="Claude 3.7 Sonnet"
+  />
+
+  <section class="container-wide pb-6">
+    <SpecTable leftLabel="GPT-4o" rightLabel="Claude 3.7 Sonnet" rows={rows} />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="When to use GPT-4o">
+      <ul class="space-y-2 list-disc pl-5">
+        <li><strong>Multimodal workloads</strong> — vision + audio input is built in. Claude has vision but no audio.</li>
+        <li><strong>Cost-sensitive at scale</strong> — input pricing is 2.5× cheaper. With Batch API, halve again.</li>
+        <li><strong>Strict structured outputs</strong> — <code>strict: true</code> mode guarantees JSON schema compliance, useful for tool-call-heavy pipelines.</li>
+        <li><strong>Realtime conversational interfaces</strong> — Realtime API supports low-latency voice round-trips.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="When to use Claude 3.7 Sonnet">
+      <ul class="space-y-2 list-disc pl-5">
+        <li><strong>Long documents</strong> — 200k tokens vs 128k. Past ~80k both models start to show recall degradation, but Claude's working memory holds up better in practice.</li>
+        <li><strong>Code-heavy work</strong> — leads on most public code benchmarks. Pair-programming UX is unusually crisp.</li>
+        <li><strong>Prompt caching at scale</strong> — explicit cache breakpoints with up to 90% input discount. If your system prompt is large and stable, caching often makes Claude cheaper than GPT-4o-mini.</li>
+        <li><strong>Long-running agentic chains</strong> — extended thinking + reliable tool calling combine well for multi-step workflows.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Bottom line">
+      <p>
+        For a single mainline LLM call, GPT-4o wins on cost and modalities; Claude 3.7 Sonnet wins on context length and code quality. For most production apps the right answer is "both, behind a router". Pick by request type, not by personal preference.
+      </p>
+      <p class="mt-3">
+        Use the <a href="/tools/llm-cost-monthly/">monthly cost estimator</a> to model your specific workload, and run a small eval on the 5–10 prompts you actually care about. The benchmark gap between these two is small enough that domain-specific quality often matters more than the headline numbers.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+  </article>
+</BaseLayout>

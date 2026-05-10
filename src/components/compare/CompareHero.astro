@@ -1,0 +1,25 @@
+---
+interface Props {
+  title: string;
+  oneLiner: string;
+  leftLabel: string;
+  rightLabel: string;
+}
+
+const { title, oneLiner, leftLabel, rightLabel } = Astro.props;
+---
+
+<section class="container-wide pt-8 pb-6">
+  <p class="text-xs uppercase tracking-[0.18em] font-mono text-[color:var(--color-accent-cyan-500)]">
+    Comparison
+  </p>
+  <h1 class="display text-3xl md:text-4xl lg:text-5xl text-[color:var(--color-ink-900)] mt-2 max-w-4xl leading-[1.1]">
+    {title}
+  </h1>
+  <p class="mt-3 text-lg text-[color:var(--color-fg-muted)] max-w-3xl leading-relaxed">{oneLiner}</p>
+  <div class="mt-5 flex flex-wrap items-center gap-3 text-sm font-mono">
+    <span class="panel px-3 py-1.5 text-[color:var(--color-ink-900)]">{leftLabel}</span>
+    <span class="text-[color:var(--color-fg-dim)]">vs</span>
+    <span class="panel px-3 py-1.5 text-[color:var(--color-ink-900)]">{rightLabel}</span>
+  </div>
+</section>
