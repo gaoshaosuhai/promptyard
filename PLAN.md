@@ -1,0 +1,58 @@
+# Promptyard Implementation Roadmap
+
+This is the index for staged implementation. The DESIGN.md spec covers a 67-page site that's too large for a single plan — broken into 12 phase plans. Each phase ships working, testable software on its own.
+
+Detailed task-by-task plans live in `plans/`. Phases are written one at a time; only the current one is fully detailed.
+
+| # | Phase | File | Status |
+|---|---|---|---|
+| 01 | Foundation & skeleton | [`plans/01-foundation.md`](plans/01-foundation.md) | ready |
+| 02 | Per-tool page template + 2 reference tools | `plans/02-tool-template.md` | sketch |
+| 03 | `/tokens/` category — 5 tools | `plans/03-token-tools.md` | sketch |
+| 04 | `/cost/` category — 5 tools | `plans/04-cost-tools.md` | sketch |
+| 05 | `/format/` category — 3 tools | `plans/05-format-tools.md` | sketch |
+| 06 | `/schema/` category — 5 tools | `plans/06-schema-tools.md` | sketch |
+| 07 | `/prompt/` category — 4 tools | `plans/07-prompt-tools.md` | sketch |
+| 08 | `/mcp/` category — 2 tools | `plans/08-mcp-tools.md` | sketch |
+| 09 | General utilities — 10 tools | `plans/09-utility-tools.md` | sketch |
+| 10 | Compare pages — 8 model/format comparisons | `plans/10-compare-pages.md` | sketch |
+| 11 | Guides — 10 use-case longform pages | `plans/11-guides.md` | sketch |
+| 12 | Launch ops — domain, prod CF Pages, Search Console | `plans/12-launch-ops.md` | sketch |
+
+## Phase outputs
+
+| # | Pages added | Cumulative pages | Cumulative tools |
+|---|---|---|---|
+| 01 | 5 (home + 4 compliance) | 5 | 0 |
+| 02 | 2 tool pages (base64 + token-counter) — validates per-tool template | 7 | 2 |
+| 03 | 5 tools + `/tokens/` landing | 13 | 7 |
+| 04 | 5 tools + `/cost/` landing | 19 | 12 |
+| 05 | 3 tools + `/format/` landing | 23 | 15 |
+| 06 | 5 tools + `/schema/` landing | 29 | 20 |
+| 07 | 4 tools + `/prompt/` landing | 34 | 24 |
+| 08 | 2 tools + `/mcp/` landing | 37 | 26 |
+| 09 | 10 tools + `/json/` `/regex/` `/encoding/` landings | 50 | 36 |
+| 10 | 8 compare pages | 58 | 36 |
+| 11 | 10 guide pages | 68 | 36 |
+| 12 | (launch ops, no new pages) | 68 | 36 |
+
+(Tool count of 36 includes one extra utility — phase plans may consolidate. DESIGN.md target is 35; the plan can drop one utility orphan if needed.)
+
+## Sequencing notes
+
+- **Phase 01 (foundation)** must complete before any other phase — provides layout, palette, deploy.
+- **Phase 02 (template)** must complete before phases 03–09 — locks the per-tool page anatomy.
+- **Phases 03–09 (tools)** are independent of each other — could parallelize across worktrees, but recommended sequential to keep visual / interaction patterns consistent.
+- **Phase 10 (compare)** depends on 03–09 — needs the data files populated.
+- **Phase 11 (guides)** depends on 03–09 — guides reference tool pages.
+- **Phase 12 (launch ops)** is last — domain + CF Pages prod + sitemap submission.
+
+## Done definition (per phase)
+
+A phase is done when:
+- All checkboxes in the phase plan are checked.
+- `npm run build` succeeds with zero TypeScript errors.
+- `npm run typecheck` clean.
+- All new pages render in `npm run dev` without console errors.
+- A commit exists for each task (frequent commits are part of the discipline).
+- The cumulative page-count column above matches the dist output.
