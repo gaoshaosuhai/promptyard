@@ -1,0 +1,68 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import SchemaToToolCalling from '@/components/islands/SchemaToToolCalling';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('schema-to-anthropic-tool')!;
+
+const faq = [
+  {
+    q: 'What\'s different from OpenAI\'s shape?',
+    a: 'Anthropic uses <code>{ name, description, input_schema }</code> — a flat object — while OpenAI wraps in <code>{ type: "function", function: { ... } }</code>. The schema body itself is identical JSON Schema.',
+  },
+  {
+    q: 'Does Anthropic support strict / structured outputs?',
+    a: 'Anthropic\'s tool calls are strongly schema-guided but not labelled "strict" the way OpenAI does. The model produces JSON conforming to the schema with high reliability. For hard guarantees, validate the model output yourself with ajv or similar.',
+  },
+  {
+    q: 'How do I force the model to call a specific tool?',
+    a: 'Set <code>tool_choice: { type: "tool", name: "your_tool_name" }</code> on the messages request. Use <code>any</code> to force one of the tools, or <code>auto</code> (default) to let the model decide.',
+  },
+  {
+    q: 'Where do tool results go?',
+    a: 'You append a <code>user</code> message with content type <code>tool_result</code>, referencing the original <code>tool_use_id</code>. See Anthropic\'s tool-use docs for the exact shape.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Wrap a JSON Schema as an Anthropic tool definition ready to drop into the messages API. Flat shape — no extra wrappers around the schema body."
+  />
+
+  <section class="container-wide pb-6">
+    <SchemaToToolCalling client:load defaultTarget="anthropic" showTargetToggle={false} />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="The Anthropic tool shape">
+      <p>
+        Anthropic tool definitions go in the <code>tools</code> array on the messages request. Each entry is a flat object with three fields: <code>name</code>, <code>description</code>, and <code>input_schema</code>. The schema itself is plain JSON Schema — Anthropic supports a broad subset.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Wrapping the schema as <code>{"{ \"type\": \"function\", \"function\": ... }"}</code> — that\'s OpenAI\'s shape, not Anthropic\'s.</li>
+        <li>Forgetting that tool results are <code>user</code> messages with <code>tool_result</code> content blocks, not <code>tool</code> role messages.</li>
+        <li>Skipping <code>description</code> — Claude is heavily reliant on it for tool selection.</li>
+        <li>Naming tools with whitespace or starting with a digit; sticks to <code>[a-zA-Z0-9_]</code>.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

@@ -1,0 +1,71 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import OpenApiToTools from '@/components/islands/OpenApiToTools';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('openapi-to-tools')!;
+
+const faq = [
+  {
+    q: 'What about <code>$ref</code>s and shared schemas?',
+    a: 'Not resolved yet. Inline your shared schemas (use a tool like <a href="https://www.npmjs.com/package/swagger-cli" target="_blank" rel="noopener">swagger-cli bundle</a>) before pasting. Future versions will resolve <code>$ref</code> to the same document.',
+  },
+  {
+    q: 'Why are non-JSON content types skipped?',
+    a: 'Tool calling assumes structured arguments. <code>multipart/form-data</code>, file uploads, and HTML form bodies don\'t round-trip through a JSON tool definition. Build a JSON wrapper for those endpoints if you need them.',
+  },
+  {
+    q: 'How do you generate the tool name?',
+    a: 'Use <code>operationId</code> when present. Otherwise we synthesize <code>verb_path</code> with non-alphanumerics replaced by underscores, capped at 64 chars (the OpenAI tool name limit).',
+  },
+  {
+    q: 'Does this work for AsyncAPI / GraphQL / gRPC?',
+    a: 'No. OpenAPI 3.x only. AsyncAPI is a different spec; GraphQL has its own type system; gRPC uses Protocol Buffers. Each would need a dedicated converter.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Paste an OpenAPI 3.x spec (YAML or JSON), get a tools array ready for OpenAI or Anthropic. Extracts path + query parameters and JSON request bodies."
+  />
+
+  <section class="container-wide pb-6">
+    <OpenApiToTools client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="When this is useful">
+      <p>
+        If you\'re wrapping an existing REST API for an LLM agent, the OpenAPI spec already describes every operation, parameter, and required field. Converting to tool definitions by hand is tedious and error-prone; this tool does the mechanical conversion so you can focus on iterating on descriptions.
+      </p>
+      <p class="mt-3">
+        Use the output as a starting point. Often you\'ll want to: drop endpoints the agent shouldn\'t use, sharpen <code>description</code>s for tool selection, add <code>strict: true</code> for OpenAI structured outputs, or split a single endpoint into multiple narrower tools to reduce hallucinated misuse.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Exposing all 50 endpoints to the agent — pick the 3–5 it actually needs. More tools = more confusion.</li>
+        <li>Using auto-generated descriptions verbatim. The model picks tools based on these; rewrite for clarity.</li>
+        <li>Forgetting that the agent calls these tools without authentication context. Inject auth in your handler, not in the schema.</li>
+        <li>Treating extracted tool names (<code>get_weather_city</code>) as canonical — rename to match your domain language.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

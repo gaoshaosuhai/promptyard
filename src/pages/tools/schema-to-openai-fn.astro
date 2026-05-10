@@ -1,0 +1,68 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import SchemaToToolCalling from '@/components/islands/SchemaToToolCalling';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('schema-to-openai-fn')!;
+
+const faq = [
+  {
+    q: 'What does <code>strict: true</code> do?',
+    a: 'It tells OpenAI to enforce the schema on the model\'s output, guaranteeing that <code>tool_call.function.arguments</code> parses as valid JSON conforming to your schema. Strict mode requires every property to be in <code>required</code> and <code>additionalProperties: false</code> at every object level.',
+  },
+  {
+    q: 'Why does strict mode reject some schemas?',
+    a: 'OpenAI\'s structured-outputs implementation supports a subset of JSON Schema. It rejects <code>oneOf</code>/<code>not</code>, <code>$ref</code>, recursive schemas, integers larger than i64, and a few other edge cases. The error message points to the offending node.',
+  },
+  {
+    q: 'Is the wrapping <code>{"type": "function", "function": ...}</code> still required?',
+    a: 'For the Chat Completions API, yes. The Responses API uses a flatter shape. The OpenAI SDK abstracts this — most folks paste the wrapped form into <code>tools</code>.',
+  },
+  {
+    q: 'Where do parameter descriptions go?',
+    a: 'Inside each property (<code>"description": "..."</code>). The model uses these heavily when deciding which tool to call and how to fill arguments. Don\'t skip them.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Wrap a JSON Schema as an OpenAI tool definition ready to drop into the chat completions or responses API. Optional strict mode for guaranteed-valid arguments."
+  />
+
+  <section class="container-wide pb-6">
+    <SchemaToToolCalling client:load defaultTarget="openai" showTargetToggle={false} />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="The OpenAI tool shape">
+      <p>
+        OpenAI tool definitions live in the <code>tools</code> array of your chat completions request. Each entry is a wrapper around a function spec, which itself contains a JSON Schema for the parameters. Adding <code>strict: true</code> activates structured outputs, which forces the model to emit arguments that parse and conform to your schema.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Forgetting <code>additionalProperties: false</code> at every object level when using strict mode.</li>
+        <li>Putting <code>required: ["foo", "bar"]</code> at the top level but only listing one of them in <code>properties</code>.</li>
+        <li>Using <code>$ref</code> or recursive types — strict mode rejects them.</li>
+        <li>Skipping per-property <code>description</code>; the model picks tools based on these and quality drops without them.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

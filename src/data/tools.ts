@@ -151,6 +151,33 @@ export const TOOLS: Tool[] = [
     lastReviewed: '2026-05-10',
     tags: ['anthropic', 'prompt', 'xml'],
   },
+  {
+    slug: 'schema-to-openai-fn',
+    name: 'JSON Schema → OpenAI Function',
+    oneLiner: 'Wrap a JSON Schema as an OpenAI tool definition with optional strict mode.',
+    category: 'schema',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['schema', 'tool-calling', 'openai'],
+  },
+  {
+    slug: 'schema-to-anthropic-tool',
+    name: 'JSON Schema → Anthropic Tool',
+    oneLiner: 'Wrap a JSON Schema as an Anthropic tool definition for the messages API.',
+    category: 'schema',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['schema', 'tool-calling', 'anthropic'],
+  },
+  {
+    slug: 'openapi-to-tools',
+    name: 'OpenAPI → Tool Definitions',
+    oneLiner: 'Extract tool definitions from an OpenAPI 3.x spec for OpenAI or Anthropic.',
+    category: 'schema',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['openapi', 'tool-calling', 'agents'],
+  },
 ];
 
 export function toolsByCategory(categorySlug: string): Tool[] {
