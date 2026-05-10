@@ -110,7 +110,7 @@ export default function McpToolValidator() {
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           spellCheck={false}
-          className="w-full h-[28rem] panel p-3 font-mono text-xs leading-relaxed resize-y"
+          className="w-full h-72 panel p-3 font-mono text-xs leading-relaxed resize-y"
         />
       </div>
 
