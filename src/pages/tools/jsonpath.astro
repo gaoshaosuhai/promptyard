@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import JsonPathTool from '@/components/islands/JsonPath';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('jsonpath')!;
+
+const faq = [
+  { q: 'JSONPath vs JSON Pointer?', a: 'JSON Pointer (<code>/store/books/0</code>) addresses one node. JSONPath (<code>$.store.books[*]</code>) is more like XPath — supports filters, recursive descent, wildcards.' },
+  { q: 'What\'s <code>$..tags[*]</code>?', a: 'Recursive descent for "tags" anywhere in the document, then expand each match. Handy when nested objects have tag arrays at varying depths.' },
+  { q: 'Does this match the IETF RFC?', a: 'Powered by jsonpath-plus, which targets the de facto Goessner / Stefan flavour. The official IETF JSONPath is mostly compatible but stricter.' },
+  { q: 'Can I extract values, not just nodes?', a: 'You\'re already extracting values — the output is the matched values. For path-string output, use jsonpath-plus library directly with <code>resultType: "path"</code>.' },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Test JSONPath queries against a sample document. Supports recursive descent, filters, wildcards. Click a sample query to load it." />
+  <section class="container-wide pb-6"><JsonPathTool client:load /></section>
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="JSONPath cheatsheet"><ul class="space-y-1 list-disc pl-5"><li><code>$</code> — root</li><li><code>.field</code> or <code>['field']</code> — child</li><li><code>..field</code> — recursive descent</li><li><code>[*]</code> — all elements</li><li><code>[0]</code>, <code>[-1]</code>, <code>[0:3]</code> — index / slice</li><li><code>[?(@.price &lt; 40)]</code> — filter</li></ul></ToolSection>
+    <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>
+    <ToolSection heading="Related tools"><RelatedTools currentSlug={tool.slug} category={tool.category} /></ToolSection>
+  </article>
+</BaseLayout>

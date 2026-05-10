@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import UrlEncode from '@/components/islands/UrlEncode';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('url-encode')!;
+
+const faq = [
+  { q: 'Difference between the three variants?', a: '<code>encodeURIComponent</code> escapes everything that\'s not a safe component character — use it for query values. <code>encodeURI</code> leaves URI structural chars (<code>:/?#</code>) intact — use for whole URIs. Form-urlencoded turns spaces into <code>+</code> instead of <code>%20</code> — what HTML forms send.' },
+  { q: 'Why does <code>+</code> sometimes mean space?', a: 'Form-urlencoded encoding (used by HTML <form>) decodes <code>+</code> as space. Standard URI decoding does NOT — it treats <code>+</code> as a literal <code>+</code>. Mismatched flavours cause subtle bugs.' },
+  { q: 'How do I encode a full URL safely?', a: 'Encode each query value with <code>encodeURIComponent</code> separately, then assemble. Don\'t encode the whole URL — that breaks the structural slashes.' },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="URL encode and decode with three variants: encodeURIComponent (query values), encodeURI (whole URIs), and form-urlencoded (HTML form submission)." />
+  <section class="container-wide pb-6"><UrlEncode client:load /></section>
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="Which variant when"><ul class="space-y-1 list-disc pl-5"><li><strong>encodeURIComponent</strong>: building a query string. <code>{'?q=${encodeURIComponent(value)}'}</code></li><li><strong>encodeURI</strong>: cleaning up an entire URL that may contain spaces or non-ASCII path segments.</li><li><strong>form-urlencoded</strong>: matching what HTML forms send, often what backends decode.</li></ul></ToolSection>
+    <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>
+    <ToolSection heading="Related tools"><RelatedTools currentSlug={tool.slug} category={tool.category} /></ToolSection>
+  </article>
+</BaseLayout>

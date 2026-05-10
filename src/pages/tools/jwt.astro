@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import JwtDecode from '@/components/islands/JwtDecode';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('jwt')!;
+
+const faq = [
+  { q: 'Why no signature verification?', a: 'Verification needs the issuer\'s signing key (or JWKS endpoint). For decoding-only inspection — what 95% of debugging needs — a key isn\'t required. Verify on your server with <code>jose</code> or your framework\'s middleware.' },
+  { q: 'Are JWT contents secret?', a: 'No. The payload is base64-encoded — anyone with the token can read it. Never put passwords, social-security numbers, or anything sensitive in the payload. Use opaque tokens or encrypted JWE for that.' },
+  { q: 'My token doesn\'t decode — what\'s wrong?', a: 'Common causes: missing dot separators, copy-paste added whitespace, or it\'s a JWE (encrypted) — those need a key to even read. JWS tokens (the common case) decode without a key.' },
+  { q: 'Does it support all algorithms?', a: 'Decoding is algorithm-agnostic — we just split on dots and base64-decode. Verification (which we don\'t do here) requires algo-specific keys.' },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Decode JWT header and payload, see expiration status, issued-at, and not-before claims. No signature verification — that's a server's job." />
+  <section class="container-wide pb-6"><JwtDecode client:load /></section>
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="JWT in one paragraph"><p>A JWT is three base64-url-encoded segments joined by dots: header, payload, signature. Header declares the algorithm. Payload carries the claims (subject, expiration, custom data). Signature is the issuer\'s tamper-proof seal. The first two are public — base64 is encoding, not encryption. Treating JWT contents as secret is a recipe for sensitive-data leaks.</p></ToolSection>
+    <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>
+    <ToolSection heading="Related tools"><RelatedTools currentSlug={tool.slug} category={tool.category} /></ToolSection>
+  </article>
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import TimestampConvert from '@/components/islands/TimestampConvert';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('timestamp')!;
+
+const faq = [
+  { q: 'Seconds or milliseconds?', a: 'Unix is traditionally seconds. JavaScript\'s <code>Date.now()</code> returns milliseconds. The unit dropdown only matters when input is numeric; for ISO strings, the parser figures it out.' },
+  { q: 'Why does my timestamp show the wrong year?', a: 'Almost always because seconds got passed as ms (or vice versa). 1.7B seconds (recent unix time) interpreted as ms is in 1970. 1.7B ms is in 1970 too. Check the unit.' },
+  { q: 'Timezone handling?', a: 'Unix timestamps are timezone-free (always UTC). Local time depends on the browser\'s timezone setting. ISO strings can include or omit a timezone offset.' },
+  { q: 'What about milliseconds-since-some-other-epoch?', a: 'Anything not since Unix epoch (1970-01-01 UTC) needs adjustment first. Excel\'s epoch is 1900; Windows file times start in 1601; PostgreSQL\'s default starts in 2000.' },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Convert between unix timestamps (seconds or ms) and human dates (ISO, RFC, local). Live current-time display." />
+  <section class="container-wide pb-6"><TimestampConvert client:load /></section>
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="The two-second-vs-ms gotcha"><p>The single biggest source of timestamp bugs is mixing seconds and milliseconds. Unix timestamps are traditionally seconds; JavaScript\'s <code>Date</code> uses milliseconds. Most language standard libraries lean one way or the other, so when you cross language or system boundaries, double-check. A unit dropdown is provided here for exactly this reason.</p></ToolSection>
+    <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>
+    <ToolSection heading="Related tools"><RelatedTools currentSlug={tool.slug} category={tool.category} /></ToolSection>
+  </article>
+</BaseLayout>

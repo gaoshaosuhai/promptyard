@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import JsonCsv from '@/components/islands/JsonCsv';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('json-csv')!;
+
+const faq = [
+  { q: 'What if my JSON has nested objects?', a: 'CSV is flat, so nested objects flatten poorly. The converter only handles arrays of flat objects. For nested data, flatten first (e.g., <code>JSONPath</code>) or use a different export format.' },
+  { q: 'Why are quotes appearing around values that don\'t need them?', a: 'CSV quotes any value containing the delimiter, a quote, or a newline. PapaParse follows RFC 4180. To force always-quote or never-quote, use the npm library directly with config.' },
+  { q: 'TSV (tab-separated)?', a: 'Yes — switch the delimiter dropdown to "tab".' },
+  { q: 'Header row required for CSV → JSON?', a: 'Yes. The first row becomes property names. Without a header row, use the npm library with <code>header: false</code> to get arrays of arrays.' },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Convert between flat JSON arrays and CSV / TSV. Built on PapaParse — handles quoting, escaping, and headers per RFC 4180." />
+  <section class="container-wide pb-6"><JsonCsv client:load /></section>
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How it works"><p>Powered by <a href="https://www.papaparse.com/" target="_blank" rel="noopener">PapaParse</a>, the most-used CSV parser on npm. Handles RFC 4180 edge cases (embedded commas, quote escaping, multi-line fields). Picks delimiter via the dropdown — Excel exports often use semicolons in EU locales.</p></ToolSection>
+    <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>
+    <ToolSection heading="Related tools"><RelatedTools currentSlug={tool.slug} category={tool.category} /></ToolSection>
+  </article>
+</BaseLayout>

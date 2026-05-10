@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import JsonFormat from '@/components/islands/JsonFormat';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('json-format')!;
+
+const faq = [
+  { q: 'Anything sent to a server?', a: 'No. <code>JSON.parse</code> + <code>JSON.stringify</code> run in your browser.' },
+  { q: 'Why does my JSON say "Unexpected token"?', a: 'JSON requires double-quoted keys, no trailing commas, no comments. Strict format. JSON5 / JSONC are different specs.' },
+  { q: 'Difference between formatting and validating?', a: 'A successful round-trip implies validity. If parse fails, error message points at the offending position.' },
+  { q: 'Can it handle huge JSON?', a: 'In-browser limit is roughly RAM. Multi-megabyte fine; multi-gigabyte better processed by a streaming parser.' },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Pretty-print, minify, or validate JSON. Strict spec — catches trailing commas, unquoted keys, comments at the source." />
+  <section class="container-wide pb-6"><JsonFormat client:load /></section>
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How it works"><p>Pretty mode parses the JSON and re-emits it with consistent indentation. Minify drops all whitespace for the smallest possible payload (about 15–25% smaller for typical config files). Errors include a position pointer — paste the message into your editor and jump straight to the problem.</p></ToolSection>
+    <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>
+    <ToolSection heading="Related tools"><RelatedTools currentSlug={tool.slug} category={tool.category} /></ToolSection>
+  </article>
+</BaseLayout>

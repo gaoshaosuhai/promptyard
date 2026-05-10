@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import JsonYaml from '@/components/islands/JsonYaml';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('json-yaml')!;
+
+const faq = [
+  { q: 'Why convert at all?', a: 'YAML is friendlier for humans (Kubernetes manifests, GitHub Actions, CI configs). JSON is friendlier for machines (APIs, configs that ship in code). Most teams keep both flavours of the same data.' },
+  { q: 'Are floats / booleans / nulls preserved?', a: 'Yes. The YAML parser respects scalar types when they\'re unquoted — <code>true</code>, <code>1.5</code>, <code>null</code>. Quoting forces strings.' },
+  { q: 'Does this handle YAML anchors / aliases?', a: 'Yes when YAML → JSON (anchors expanded). JSON → YAML doesn\'t introduce anchors; output is a plain tree.' },
+  { q: 'What about YAML 1.1 vs 1.2?', a: 'The <code>yaml</code> npm package targets 1.2 by default — meaning <code>no</code>/<code>off</code> are NOT booleans, only <code>true</code>/<code>false</code> are. Most modern tools use 1.2.' },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Convert between JSON and YAML losslessly. Preserves scalar types, indentation, and ordering." />
+  <section class="container-wide pb-6"><JsonYaml client:load /></section>
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="How it works"><p>Powered by <a href="https://www.npmjs.com/package/yaml" target="_blank" rel="noopener">eemeli/yaml</a>, the de facto JS YAML parser. Both directions are lossless for spec-conforming input — every JSON document round-trips through YAML and back.</p></ToolSection>
+    <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>
+    <ToolSection heading="Related tools"><RelatedTools currentSlug={tool.slug} category={tool.category} /></ToolSection>
+  </article>
+</BaseLayout>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import UuidGen from '@/components/islands/UuidGen';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('uuid')!;
+
+const faq = [
+  { q: 'v4 vs v7 — which one?', a: 'v7 if you control the database. Time-ordered UUIDs are friendlier to B-tree indexes, reducing fragmentation and write amplification. v4 is fine for ephemeral tokens or when ordering doesn\'t matter.' },
+  { q: 'Are these cryptographically random?', a: 'Yes. They use <code>crypto.randomUUID</code> (v4) or <code>crypto.getRandomValues</code> (v7) — Web Crypto API, CSPRNG. Don\'t use these as session secrets, but they\'re collision-safe.' },
+  { q: 'Collision risk?', a: 'For v4: 2¹²² random bits. Generating a billion per second for a century gives ~50% chance of one collision — effectively never. v7 is similar but anchored to time.' },
+  { q: 'Why isn\'t v7 in my standard library?', a: 'It\'s newer (RFC 9562, 2024). Node.js 22+ has it; older runtimes need a polyfill. Major databases (Postgres, MySQL) accept it as a regular UUID.' },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Generate UUID v4 (random) or v7 (time-ordered). Bulk regenerate up to 100 at once, copy individually or all together." />
+  <section class="container-wide pb-6"><UuidGen client:load /></section>
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="v4 vs v7 in one paragraph"><p>v4 is 122 bits of randomness — perfectly distributed across the keyspace, which is great for entropy and bad for B-tree indexes (each insert is a random write). v7 prepends a 48-bit millisecond timestamp, so consecutive inserts hit nearby pages and your index stays compact. For new database schemas in 2024+, default to v7 unless you have a specific reason not to.</p></ToolSection>
+    <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>
+    <ToolSection heading="Related tools"><RelatedTools currentSlug={tool.slug} category={tool.category} /></ToolSection>
+  </article>
+</BaseLayout>

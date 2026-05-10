@@ -15,7 +15,7 @@ Detailed task-by-task plans live in `plans/`. Phases are written one at a time; 
 | 06b | `/schema/` — pydantic + TS interface converters | `plans/06b-schema-codegen.md` | sketch |
 | 07 | `/prompt/` category — 4 tools | (executed inline; tag `phase-07-done`) | done |
 | 08 | `/mcp/` category — 2 tools | (executed inline; tag `phase-08-done`) | done |
-| 09 | General utilities — 8 tools (regex, base64 already done; remaining 8) | `plans/09-utility-tools.md` | sketch |
+| 09 | General utilities — 9 tools (json-format, json-yaml, json-csv, jsonpath, regex, url-encode, uuid, timestamp, jwt) | (executed inline; tag `phase-09-done`) | done |
 | 10 | Compare pages — 8 model/format comparisons | `plans/10-compare-pages.md` | sketch |
 | 11 | Guides — 10 use-case longform pages | `plans/11-guides.md` | sketch |
 | 12 | Launch ops — domain, prod CF Pages, Search Console | `plans/12-launch-ops.md` | sketch |

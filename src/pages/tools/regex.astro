@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import RegexTester from '@/components/islands/RegexTester';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('regex')!;
+
+const faq = [
+  { q: 'JS flavour or PCRE?', a: 'JavaScript native <code>RegExp</code>. Most ECMA features supported (lookahead, lookbehind, named groups, unicode escapes). For PCRE-only features (recursion, backreferences-in-class) you\'d need a wasm engine.' },
+  { q: 'Why no replacement field?', a: 'Kept simple. For replacement, use <code>String.replace</code> in your code: <code>str.replace(/pattern/g, replacement)</code>.' },
+  { q: 'Are matches limited?', a: 'Capped at 5,000 matches to keep the page responsive. The per-page table shows up to 50; the count above is the true match count.' },
+  { q: 'How do I match literal slashes?', a: 'Just type them. The pattern field has no surrounding delimiters; the slashes you see in the UI (<code>/.../{flags}</code>) are display only.' },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero categorySlug={tool.category} name={tool.name} oneLiner={tool.oneLiner} description="Test JavaScript-flavour regex patterns against text. Live highlighting, capture group breakdown, flag toggles for global / case-insensitive / multiline / dotall / unicode." />
+  <section class="container-wide pb-6"><RegexTester client:load /></section>
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="Flag cheatsheet"><ul class="space-y-1 list-disc pl-5"><li><code>g</code> — find all matches (otherwise just first)</li><li><code>i</code> — case insensitive</li><li><code>m</code> — <code>^</code>/<code>$</code> match line boundaries, not just doc boundaries</li><li><code>s</code> — <code>.</code> matches newlines</li><li><code>u</code> — unicode mode (required for <code>{'\\p{...}'}</code>)</li></ul></ToolSection>
+    <ToolSection heading="FAQ"><ToolFAQ items={faq} /></ToolSection>
+    <ToolSection heading="Related tools"><RelatedTools currentSlug={tool.slug} category={tool.category} /></ToolSection>
+  </article>
+</BaseLayout>
