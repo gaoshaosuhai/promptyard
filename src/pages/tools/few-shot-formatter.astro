@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import FewShotFormatter from '@/components/islands/FewShotFormatter';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('few-shot-formatter')!;
+
+const faq = [
+  {
+    q: 'Which style works best?',
+    a: 'XML for Claude (its training favours XML-tagged sections). Markdown for GPT and Gemini. JSON for tool-call style outputs. Q/A for the simplest cases. The formatter lets you switch and compare.',
+  },
+  {
+    q: 'How many examples?',
+    a: '3–5 is a sweet spot for most tasks. More than ~10 risks the model "averaging" instead of generalising. If you need many examples, consider fine-tuning instead.',
+  },
+  {
+    q: 'Should examples be hard or easy?',
+    a: 'Mix. Include 1–2 easy / canonical cases (anchor the format) plus 1–2 edge cases (anchor the policy). Avoid stacking only edge cases — the model overweights the unusual.',
+  },
+  {
+    q: 'Where in the prompt should examples go?',
+    a: 'After instructions, before the user query. <code>{role}{task}{examples}{user_input}</code>. Recent models tolerate other orderings, but this layout is most reliable.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Drop input/output pairs in a list, get them rendered as XML, Q&A, JSON, or markdown few-shot blocks. Customise input/output labels for your domain."
+  />
+
+  <section class="container-wide pb-6">
+    <FewShotFormatter client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="Why few-shot still works">
+      <p>
+        Modern models follow instructions well, so few-shot has lost ground. But it remains the most reliable way to anchor an exact output format — especially for unusual shapes (a specific JSON schema, a custom DSL, a multi-section response). Three concrete examples teach the model your format faster than three paragraphs of prose.
+      </p>
+      <p class="mt-3">
+        Pair few-shot with structured outputs (OpenAI strict mode, Anthropic tool calling) for the strongest guarantee: examples teach the model what each field <em>means</em>; the schema enforces what each field must <em>look like</em>.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

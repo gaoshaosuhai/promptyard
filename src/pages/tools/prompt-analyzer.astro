@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import PromptAnalyzer from '@/components/islands/PromptAnalyzer';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('prompt-analyzer')!;
+
+const faq = [
+  {
+    q: 'Are these checks "right"?',
+    a: 'They\'re heuristics derived from common patterns in production failures and from Anthropic / OpenAI prompting guides. Heuristics aren\'t rules — many flagged patterns are fine in context.',
+  },
+  {
+    q: 'Why flag "helpful AI assistant" framing?',
+    a: 'It\'s near-universal boilerplate from older prompt-engineering tutorials. A specific persona ("You are a senior backend engineer reviewing pull requests") consistently beats the generic version on technical tasks.',
+  },
+  {
+    q: 'Why warn about negative instructions?',
+    a: 'Models pattern-match on what you say to do, not what you say not to do. "Don\'t use markdown" is less reliable than "Output plain text only". When you must use a negative, pair with a positive: "Don\'t X; instead, Y".',
+  },
+  {
+    q: 'What about prompt-injection checks?',
+    a: 'Not yet. Prompt injection is a runtime concern (variable substitution + user input). This tool checks the static prompt only. For injection mitigation, validate user inputs at the boundary and use distinct system / user role separation.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Static analysis for system prompts. Flags common anti-patterns: long-winded sentences, JSON-without-schema, negative instructions, missing examples, generic personas."
+  />
+
+  <section class="container-wide pb-6">
+    <PromptAnalyzer client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="What good prompts have in common">
+      <ul class="space-y-2 list-disc pl-5">
+        <li><strong>Concrete persona.</strong> "Senior data engineer" not "helpful assistant".</li>
+        <li><strong>Clear task framing.</strong> What\'s the input, what\'s the desired output, what\'s the success criteria.</li>
+        <li><strong>Examples for non-trivial formats.</strong> Show, don\'t just tell.</li>
+        <li><strong>Positive instructions.</strong> "Always quote line numbers" beats "don\'t respond without line numbers".</li>
+        <li><strong>Schema for structured output.</strong> If you want JSON, give a schema or example.</li>
+        <li><strong>Tag-delimited sections in long prompts.</strong> XML for Claude, markdown for GPT.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

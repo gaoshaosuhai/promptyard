@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import PromptDiff from '@/components/islands/PromptDiff';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('prompt-diff')!;
+
+const faq = [
+  {
+    q: 'Why a separate diff tool — can\'t I use git diff?',
+    a: 'You can. But prompts often live as runtime-assembled strings, not files in a repo. Pasting two snapshots into one place lets you compare without committing or temporarily branching.',
+  },
+  {
+    q: 'Word-level highlighting?',
+    a: 'Not yet. Line-level diff catches the structural changes (added section, removed instruction) which is what matters for prompt iteration. Word-level adds noise without much signal.',
+  },
+  {
+    q: 'How big can the inputs be?',
+    a: 'Practical limit is a few thousand lines per side — the LCS algorithm is O(M×N). For full long-context system prompts (e.g., 100k tokens) it\'s still snappy because line counts stay modest.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Side-by-side line-level diff for two prompt variants. See exactly what changed before A/B testing or rolling out a new prompt to production."
+  />
+
+  <section class="container-wide pb-6">
+    <PromptDiff client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="Why diff prompts at all">
+      <p>
+        Small wording changes have outsized effects on model behaviour. "Be concise" and "Respond concisely" can produce noticeably different output styles. Reviewing the exact delta between a working prompt and a proposed change forces you to think about why each line is there.
+      </p>
+      <p class="mt-3">
+        Pair this tool with an eval set: when you change the prompt, run the eval, decide if the change is worth shipping. Over time the "diff + eval" loop is how prompt quality accumulates.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

@@ -1,0 +1,66 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolHero from '@/components/tool/ToolHero.astro';
+import ToolSection from '@/components/tool/ToolSection.astro';
+import ToolFAQ from '@/components/tool/ToolFAQ.astro';
+import RelatedTools from '@/components/tool/RelatedTools.astro';
+import PromptBuilder from '@/components/islands/PromptBuilder';
+import { getTool } from '@/data/tools';
+
+const tool = getTool('prompt-builder')!;
+
+const faq = [
+  {
+    q: 'Is this a Jinja / Mustache compatible engine?',
+    a: 'Subset. We support <code>{{ name }}</code> substitution only — no loops, conditionals, filters, or whitespace control. For full templating use a real engine (Jinja2 in Python, Handlebars/Nunjucks in JS).',
+  },
+  {
+    q: 'Why does the rendered prompt show <code>{{foo}}</code> if I forgot to declare <code>foo</code>?',
+    a: 'On purpose — passing an un-substituted placeholder to the model is almost always a bug, and seeing the literal in the rendered output makes it impossible to miss. The "Missing variables" hint surfaces it explicitly too.',
+  },
+  {
+    q: 'Should I use markdown headers or XML tags inside the template?',
+    a: 'XML for Claude (use <a href="/tools/anthropic-xml/">Anthropic XML Prompt Builder</a>); markdown for GPT and Gemini. For cross-provider prompts, plain markdown is safest.',
+  },
+];
+---
+
+<BaseLayout title={tool.name} description={tool.oneLiner}>
+  <ToolHero
+    categorySlug={tool.category}
+    name={tool.name}
+    oneLiner={tool.oneLiner}
+    description="Compose a prompt template with named variables. Side-by-side preview of the rendered output. Catches missing and unused variables so production prompts don't ship half-substituted."
+  />
+
+  <section class="container-wide pb-6">
+    <PromptBuilder client:load />
+  </section>
+
+  <article class="container-wide pb-20 max-w-prose">
+    <ToolSection heading="Why templating matters">
+      <p>
+        Most production LLM features assemble prompts at runtime: system instructions + user query + RAG context + few-shot examples. Hand-concatenating strings drifts — a stray period, a missed variable, an extra newline — and the model\'s behaviour shifts unpredictably.
+      </p>
+      <p class="mt-3">
+        Centralising the template + variable substitution means: changes to the template are tracked in one place, missing variables are caught before runtime, and you can swap variable values to A/B test without rewriting code.
+      </p>
+    </ToolSection>
+
+    <ToolSection heading="FAQ">
+      <ToolFAQ items={faq} />
+    </ToolSection>
+
+    <ToolSection heading="Common pitfalls">
+      <ul class="space-y-2 list-disc pl-5">
+        <li>Substituting unsanitised user input into a system-level template — opens prompt injection.</li>
+        <li>Trailing whitespace in variable values that disrupts formatting.</li>
+        <li>Hard-coding the prompt as a string literal in code, then editing in 4 different places when the requirement changes.</li>
+      </ul>
+    </ToolSection>
+
+    <ToolSection heading="Related tools">
+      <RelatedTools currentSlug={tool.slug} category={tool.category} />
+    </ToolSection>
+  </article>
+</BaseLayout>

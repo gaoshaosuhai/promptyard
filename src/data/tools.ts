@@ -178,6 +178,42 @@ export const TOOLS: Tool[] = [
     lastReviewed: '2026-05-10',
     tags: ['openapi', 'tool-calling', 'agents'],
   },
+  {
+    slug: 'prompt-builder',
+    name: 'Prompt Template Builder',
+    oneLiner: 'Compose a prompt with named variables, see the rendered output side-by-side.',
+    category: 'prompt',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['prompt', 'template'],
+  },
+  {
+    slug: 'prompt-diff',
+    name: 'Prompt Diff Viewer',
+    oneLiner: 'Side-by-side line-level diff for two prompt variants — see exactly what changed.',
+    category: 'prompt',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['prompt', 'diff'],
+  },
+  {
+    slug: 'prompt-analyzer',
+    name: 'System Prompt Analyzer',
+    oneLiner: 'Static analysis catching common prompt anti-patterns and surfacing token counts.',
+    category: 'prompt',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['prompt', 'analysis'],
+  },
+  {
+    slug: 'few-shot-formatter',
+    name: 'Few-shot Examples Formatter',
+    oneLiner: 'Drop input/output pairs, get them rendered as XML, Q&A, JSON, or markdown few-shot blocks.',
+    category: 'prompt',
+    status: 'live',
+    lastReviewed: '2026-05-10',
+    tags: ['prompt', 'few-shot'],
+  },
 ];
 
 export function toolsByCategory(categorySlug: string): Tool[] {
